@@ -99,6 +99,20 @@ async function engineering() {
   const external = JSON.parse(
     fs.readFileSync(path.join(basePath, "external.json"), "utf8")
   ).map((item) => ({ ...item, external: true }));
+
+  // The page sorts by date and shows each project's thumbnail or clip, so a
+  // missing date or a mistyped file would quietly misorder or break a card.
+  for (const item of external) {
+    if (!/^\d{4}-\d{2}$/.test(item.date || "")) {
+      throw new Error(`content/engineering/external.json: "${item.title}" needs a date as "YYYY-MM"`);
+    }
+    for (const asset of [item.image, item.video].filter(Boolean)) {
+      if (!fs.existsSync(path.join(process.cwd(), "public", asset))) {
+        throw new Error(`content/engineering/external.json: "${item.title}" points at ${asset}, which is not in public/`);
+      }
+    }
+  }
+
   const postPaths = fs.readdirSync(basePath, "utf8");
   const posts = await Promise.all(
     postPaths

@@ -8,7 +8,13 @@ export interface Build {
   title: string;
   category?: BuildCategory;
   description: string;
-  image: string;
+  /** Thumbnail under public/, 3:2 (720x480). The poster frame when `video` is set. */
+  image?: string;
+  /** Alt text for the thumbnail, or the label of the video. */
+  alt?: string;
+  /** Short muted clip under public/, played in place of the thumbnail. */
+  video?: string;
+  /** "YYYY-MM"; the page lists projects newest first. */
   date: string;
   url: string;
   external: boolean;

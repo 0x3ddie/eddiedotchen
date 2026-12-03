@@ -125,15 +125,13 @@ function llmsTxt({ docs, home, resume, projects, writing, scalingBook, reading }
     list("About", [
       link("Home", twin(home), "Background, interests, and a short personal philosophy."),
       link("Resume", twin(resume), `Education, experience, projects, and skills. PDF: ${abs(RESUME_PDF)}`),
-      link("Projects", twin(projects.doc), "All projects on one page."),
+      link("Projects", twin(projects.doc), "All projects on one page, newest first."),
       link("Writing", twin(writing.listing), "Every post, newest first."),
     ]),
-    ...projects.sections.map(({ label, builds }) =>
-      list(
-        `Projects: ${label}`,
-        builds.map((b) =>
-          b.url ? link(b.title, abs(b.url), b.description) : `- ${md(b.title)}: ${md(b.description)}`
-        )
+    list(
+      "Projects",
+      projects.builds.map((b) =>
+        b.url ? link(b.title, abs(b.url), b.description) : `- ${md(b.title)}: ${md(b.description)}`
       )
     ),
   ];

@@ -33,7 +33,16 @@ Add book reviews as MDX files in `content/books/`. Cover images go in `public/re
 Add blog posts as MDX files in `content/writing/`.
 
 ### Projects
-Edit `content/engineering/external.json` to update the project list.
+Edit `content/engineering/external.json` to update the project list. The `/engineering` page shows every project as a card in one grid, newest first (three columns from 1280px wide, two from 768px, one on phones). Each entry has:
+
+- `title`, `description`, `url`: the card's text and where it links (in a new tab).
+- `date`: `"YYYY-MM"`, required. `npm run generate` sorts by it, newest first; projects from the same month keep their order in the file.
+- `image`: a thumbnail in `public/engineering/`, 720×480 WebP (3:2), about 80 KB or less. Screenshots are taken at a 1200×800 viewport and scaled down, so they match.
+- `alt`: the thumbnail's alt text, or the clip's label when there is a `video`.
+- `video` (optional): a short muted MP4 in `public/engineering/`, about 1.5 MB or less, played in place of the thumbnail while on screen; `image` is its poster and should be its first frame. It downloads nothing until scrolled into view, and with reduced motion only the poster shows.
+- `category` (`personal` or `fun`): kept in the data, but the page no longer splits projects by it.
+
+`npm run generate` stops if an entry has no valid `date` or names an `image` or `video` that is not in `public/`.
 
 ### Site description and links
 Edit `content/site.json`. It feeds the page metadata, the JSON-LD and `llms.txt`.
@@ -99,7 +108,7 @@ Every page also exists as Markdown at the same URL plus `.md` (the home page is 
 | `/writing.md`, `/writing/<slug>.md` | `content/writing/*.mdx` (posts with `hidden: true` are left out everywhere) |
 | `/writing/scaling-book.md`, `/writing/scaling-book/<slug>.md` | the synced Scaling Book chapters |
 | `/reading.md`, `/reading/<slug>.md` | `content/books/*.mdx` |
-| `/engineering.md` | `content/engineering/external.json` |
+| `/engineering.md` | `content/engineering/external.json` (each project's thumbnail as an image, its clip as a `[Video: …](…)` link) |
 | `/resume.md` | `content/resume.md` (the text of the resume PDF; see below) |
 | `/llms.txt`, `/llms-full.txt` | an index of the twins that opens with highlights quoted word for word from `/resume.md`, and every page with real content in one file |
 | `/robots.txt` | `lib/ai-crawlers.json` (the crawlers named as allowed) |

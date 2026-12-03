@@ -616,32 +616,38 @@ async function readingDocs() {
   return { listing, books };
 }
 
-// Mirrors SECTIONS in pages/engineering/index.tsx: anything not marked "fun"
-// is a personal project.
-const PROJECT_SECTIONS = [
-  { label: "personal projects", matches: (b) => b.category !== "fun" },
-  { label: "for fun", matches: (b) => b.category === "fun" },
-];
+/**
+ * A project's thumbnail as the page shows it (pages/engineering/index.tsx):
+ * the clip as a labelled link, else the image. The clip's poster frame is not
+ * an <img> on the page, so it is not repeated here.
+ */
+function projectMedia(build) {
+  if (build.video) {
+    const label = mediaLabel({ ariaLabel: build.alt, src: build.video });
+    return `[${MEDIA_KINDS.video}: ${mdText(label)}](${abs(build.video)})`;
+  }
+  if (build.image) return `![${String(build.alt || "").replace(/[\[\]]/g, "")}](${abs(build.image)})`;
+  return "";
+}
 
 function projectsDoc() {
+  // One list, newest first: scripts/generate-content.mjs sorts the index by
+  // date, and the page renders it in that order.
   const builds = readJson("content", "engineering", "index.json");
-  const sections = PROJECT_SECTIONS.map(({ label, matches }) => ({
-    label,
-    builds: builds.filter(matches),
-  })).filter((section) => section.builds.length > 0);
-
-  const body = sections
-    .map(
-      ({ label, builds: list }) =>
-        `## ${mdText(label)}\n\n` +
-        list
-          .map((b) => `### ${b.url ? `[${mdText(b.title)}](${abs(b.url)})` : mdText(b.title)}\n\n${mdText(b.description)}`)
-          .join("\n\n")
+  const body = builds
+    .map((b) =>
+      [
+        `## ${b.url ? `[${mdText(b.title)}](${abs(b.url)})` : mdText(b.title)}`,
+        projectMedia(b),
+        mdText(b.description),
+      ]
+        .filter(Boolean)
+        .join("\n\n")
     )
     .join("\n\n");
 
   return {
-    sections,
+    builds,
     doc: makeDoc({
       kind: "projects",
       url: "/engineering",
