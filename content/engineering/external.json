@@ -3,7 +3,7 @@
     "title": "AggregateJobs",
     "category": "personal",
     "date": "2026-11",
-    "description": "No-BS job board. A live feed of openings pulled straight from 3,000+ company ATS boards (Greenhouse, Ashby, Workday, Lever), with filters for level, industry, and recency.",
+    "description": "No-BS job board.",
     "url": "https://aggregatejobs.vercel.app/",
     "image": "/engineering/aggregatejobs.webp",
     "alt": "AggregateJobs front page: a table of job openings under filters for level, industry, country, source and date"
@@ -12,16 +12,16 @@
     "title": "apple-book-sync",
     "category": "fun",
     "date": "2026-11",
-    "description": "Browser EPUB reader for an Apple Books library on Android. A Mac companion sends DRM-free EPUBs to the phone over WebRTC for offline reading and syncs reading position both ways.",
+    "description": "Read Apple Books on Android.",
     "url": "https://github.com/0x3ddie/apple-book-sync",
     "image": "/engineering/apple-book-sync.webp",
-    "alt": "GitHub page of the apple-book-sync repository, with its file list and description"
+    "alt": "Apple Books app icon"
   },
   {
     "title": "runescape-agent",
     "category": "personal",
     "date": "2026-11",
-    "description": "Recurrent PPO agent for an open-source 2004 RuneScape server emulator, trained with no scripts or demos and rewarded for the levels it gains. Includes a C simulator and released weights.",
+    "description": "RL agent that plays 2004 RuneScape, no scripts or demos.",
     "url": "https://github.com/0x3ddie/runescape-agent",
     "image": "/engineering/runescape-agent.webp",
     "video": "/engineering/runescape-agent.mp4",
@@ -31,7 +31,7 @@
     "title": "eddie's civ 7",
     "category": "fun",
     "date": "2026-07",
-    "description": "Source-backed map of human history from 12,000 BCE to 1899. Scroll through time to see what else was happening in the world at once.",
+    "description": "Map of human history, 12,000 BCE to 1899.",
     "url": "https://atlas.eddiechen.workers.dev/",
     "image": "/engineering/eddies-civ-7.webp",
     "alt": "Satellite world map at 12,000 BCE with a timeline slider"
@@ -40,16 +40,17 @@
     "title": "codeafk",
     "category": "fun",
     "date": "2026-05",
-    "description": "Agent harness CLI that keeps Codex and Cursor CLI working while you're AFK. Drive sessions and approve shell commands from Telegram or Discord, no cloud deps.",
+    "description": "Keep Codex and Cursor CLI working while you're AFK.",
     "url": "https://github.com/0x3ddie/codeafk",
     "image": "/engineering/codeafk.webp",
-    "alt": "GitHub page of the codeafk repository, with its file list and description"
+    "video": "/engineering/codeafk.mp4",
+    "alt": "Pixel-art laptop on a desk with code scrolling on its screen"
   },
   {
     "title": "systolic matrices",
     "category": "fun",
     "date": "2026-04",
-    "description": "Quick visualization for learning systolic matrices for TPU MXUs",
+    "description": "Visualizing systolic matrices for TPU MXUs.",
     "url": "https://systolic.vercel.app/",
     "image": "/engineering/systolic-matrices.webp",
     "alt": "A 4×4 systolic array partway through a matrix multiply, with inputs A and B on the left and output C on the right"
@@ -58,7 +59,7 @@
     "title": "local-turboquant",
     "category": "personal",
     "date": "2026-04",
-    "description": "Python library implementing TurboQuant KV cache compression for HuggingFace Transformers. One-line API plus CLI.",
+    "description": "TurboQuant KV cache compression for HuggingFace Transformers.",
     "url": "https://github.com/0x3ddie/local-turboquant",
     "image": "/engineering/local-turboquant.webp",
     "alt": "TurboQuant wordmark from the top of the local-turboquant README"
@@ -67,7 +68,7 @@
     "title": "openedai",
     "category": "personal",
     "date": "2025-11",
-    "description": "Abliterated Qwen 2.5 72B param model. ~4 min spin-up.",
+    "description": "Abliterated Qwen 2.5 72B. ~4 min spin-up.",
     "url": "https://modeltesting--qwen72b-abliterated-serve.modal.run/",
     "image": "/engineering/openedai.webp",
     "alt": "The name openedai in serif type"
@@ -76,25 +77,16 @@
     "title": "smarternano",
     "category": "personal",
     "date": "2025-10",
-    "description": "Extended nanochat transformer with personality fine-tuning (recognized by Karpathy)",
+    "description": "nanochat with personality fine-tuning (recognized by Karpathy).",
     "url": "https://space3--nanochat-serve-chat.modal.run/",
     "image": "/engineering/smarternano.webp",
     "alt": "README of the smarternano repository on GitHub, under the nanochat logo"
   },
   {
-    "title": "AtomicPDF",
-    "category": "personal",
-    "date": "2025-06",
-    "description": "Beginner project. Simple PDF toolkit for merging, splitting, and converting documents.",
-    "url": "https://atomic-pdf.vercel.app/",
-    "image": "/engineering/atomicpdf.webp",
-    "alt": "AtomicPDF front page: Professional PDF Editor, Built for Privacy"
-  },
-  {
     "title": "Melo",
     "category": "personal",
     "date": "2025-04",
-    "description": "ML-powered dermatology triage reaching 95% recall for melanoma (HackTech 2025)",
+    "description": "ML dermatology triage, 95% melanoma recall (HackTech 2025).",
     "url": "https://www.mymelo.org/",
     "image": "/engineering/melo.webp",
     "alt": "Melo front page: ML-Powered Monitoring for Dermatology, above a preview of the patient dashboard"

@@ -96,35 +96,31 @@ function ProjectClip({
   );
 }
 
-// Many screenshots are mostly white, so each sits on a light gray mat: without
-// it they would have no edge against the page, and the cards use no outlines.
 function Thumbnail({ build, eager }: { build: Build; eager: boolean }) {
   if (!build.image && !build.video) return null;
 
   return (
-    <Box
-      bg="gray.100"
-      p={3}
+    <AspectRatio
+      ratio={THUMB_WIDTH / THUMB_HEIGHT}
       borderRadius="md"
+      overflow="hidden"
       mb={4}
-      transition="background-color 0.2s"
-      _groupHover={{ bg: "gray.200" }}
+      transition="opacity 0.2s"
+      _groupHover={{ opacity: 0.85 }}
     >
-      <AspectRatio ratio={THUMB_WIDTH / THUMB_HEIGHT} borderRadius="sm" overflow="hidden">
-        {build.video ? (
-          <ProjectClip src={build.video} poster={build.image} label={build.alt} />
-        ) : (
-          <Image
-            src={build.image}
-            alt={build.alt ?? ""}
-            htmlWidth={THUMB_WIDTH}
-            htmlHeight={THUMB_HEIGHT}
-            loading={eager ? "eager" : "lazy"}
-            decoding="async"
-          />
-        )}
-      </AspectRatio>
-    </Box>
+      {build.video ? (
+        <ProjectClip src={build.video} poster={build.image} label={build.alt} />
+      ) : (
+        <Image
+          src={build.image}
+          alt={build.alt ?? ""}
+          htmlWidth={THUMB_WIDTH}
+          htmlHeight={THUMB_HEIGHT}
+          loading={eager ? "eager" : "lazy"}
+          decoding="async"
+        />
+      )}
+    </AspectRatio>
   );
 }
 
