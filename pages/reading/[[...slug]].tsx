@@ -70,6 +70,7 @@ const Books: NextPageWithLayout<BooksProps> = ({ books, book }) => {
                     borderColor="gray.200"
                     src={book.coverImage}
                     alt={book.title}
+                    loading="lazy"
                     height={{ base: "100px", sm: "140px", md: "160px" }}
                   />
 

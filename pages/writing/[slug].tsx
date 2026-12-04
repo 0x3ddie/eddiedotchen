@@ -1,3 +1,4 @@
+import type { ComponentProps } from "react";
 import { MDXRemote } from "next-mdx-remote";
 import { GetStaticPropsContext, NextPageWithLayout } from "next";
 import { Heading, Flex, Box } from "@chakra-ui/react";
@@ -9,6 +10,14 @@ import { NextSeo } from "next-seo";
 import { useRouter } from "next/router";
 import { JsonLd } from "../../components/JsonLd";
 import { articleJsonLd, pagePath } from "../../lib/site";
+
+// Article images load as the reader scrolls toward them rather than all at once.
+const mdxComponents = {
+  img: ({ alt = "", ...props }: ComponentProps<"img">) => (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img alt={alt} loading="lazy" decoding="async" {...props} />
+  ),
+};
 
 interface PostProps {
   post: Content<PostMetadata>;
@@ -47,7 +56,7 @@ const Post: NextPageWithLayout<PostProps> = ({ post }) => {
         <Flex direction="column" gap={2}>
           <Heading size="lg">{post.metadata.title}</Heading>
           <Prose>
-            <MDXRemote compiledSource={post.source} scope={{}} frontmatter={{}} />
+            <MDXRemote compiledSource={post.source} scope={{}} frontmatter={{}} components={mdxComponents} />
           </Prose>
         </Flex>
       </Box>
