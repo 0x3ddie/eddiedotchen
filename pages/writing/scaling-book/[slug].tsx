@@ -1,29 +1,27 @@
-import { MDXRemote } from "next-mdx-remote";
 import { GetStaticPropsContext, NextPageWithLayout } from "next";
 import { Heading, Flex, Box, Text, Link as ChakraLink } from "@chakra-ui/react";
 import { Prose } from "@nikolovlazar/chakra-ui-prose";
 import NextLink from "next/link";
 import Layout from "../../../components/Layout";
 import {
-  Chapter,
+  ChapterContent,
   getChapter,
   getChapterManifest,
   getChapterSlugs,
 } from "../../../lib/scaling-book";
-import { Content } from "../../../lib/mdx";
 import { NextSeo } from "next-seo";
 import { JsonLd } from "../../../components/JsonLd";
 import { articleJsonLd } from "../../../lib/site";
 import scalingBook from "../../../content/scaling-book.json";
 
 interface ChapterProps {
-  chapter: Content<Chapter>;
+  chapter: ChapterContent;
   prev: { slug: string; title: string } | null;
   next: { slug: string; title: string } | null;
 }
 
 const ChapterPage: NextPageWithLayout<ChapterProps> = ({ chapter, prev, next }) => {
-  const { metadata, source } = chapter;
+  const { metadata, html } = chapter;
   return (
     <>
       {/* No structured data for a chapter that is still empty. */}
@@ -57,14 +55,14 @@ const ChapterPage: NextPageWithLayout<ChapterProps> = ({ chapter, prev, next }) 
           </Text>
           <Heading size="lg">{metadata.title}</Heading>
           {/* Wide display equations and tables scroll inside the column instead of widening the page on phones. */}
+          {/* The chapter arrives as HTML rendered at build time; see getChapter. */}
           <Prose
             sx={{
               ".katex-display": { overflowX: "auto", overflowY: "hidden" },
               table: { display: { base: "block", md: "table" }, overflowX: "auto" },
             }}
-          >
-            <MDXRemote compiledSource={source} scope={{}} frontmatter={{}} />
-          </Prose>
+            dangerouslySetInnerHTML={{ __html: html }}
+          />
           <Flex justify="space-between" mt={8} fontSize="sm">
             <Box>
               {prev && (

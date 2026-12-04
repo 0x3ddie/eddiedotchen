@@ -1,11 +1,22 @@
 import path from "path";
 import fs from "fs";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { MDXRemote } from "next-mdx-remote";
 import { serialize } from "next-mdx-remote/serialize";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
-import { bodyOf, Content, MaybeContent } from "./mdx";
+import { bodyOf } from "./mdx";
 import { isPlaceholder } from "./site";
+
+/** A chapter rendered to HTML at build time. */
+export interface ChapterContent {
+  metadata: Chapter;
+  html: string;
+  /** The body is only a placeholder ("Coming soon."); see lib/site.ts. */
+  placeholder?: boolean;
+}
 
 export interface Chapter {
   slug: string;
@@ -32,7 +43,12 @@ export function getChapterSlugs(): string[] {
 // Scaling Book chapters are math-heavy (LaTeX via $...$ and $$...$$), so this
 // serializer uses remark-math + rehype-katex. Other writing posts use `$` for
 // currency, so we deliberately scope KaTeX to this route only via this fn.
-export async function getChapter(slug: string): Promise<MaybeContent<Chapter>> {
+//
+// The chapter is rendered to HTML here, at build time, and the page inserts
+// that HTML as is. Sending the compiled MDX instead made the browser download
+// it (0.3 to 2 MB per chapter, mostly KaTeX markup written as JavaScript) and
+// rebuild every equation element just to reproduce the same page.
+export async function getChapter(slug: string): Promise<ChapterContent | undefined> {
   const filePath = path.join(CONTENT_DIR, `${slug}.mdx`);
   if (!fs.existsSync(filePath)) {
     return undefined;
@@ -51,9 +67,13 @@ export async function getChapter(slug: string): Promise<MaybeContent<Chapter>> {
     },
   });
 
+  const html = renderToStaticMarkup(
+    createElement(MDXRemote, { compiledSource: source.compiledSource, scope: {}, frontmatter: {} })
+  );
+
   return {
     metadata: source.frontmatter as unknown as Chapter,
-    source: source.compiledSource,
+    html,
     placeholder: isPlaceholder(bodyOf(content)),
   };
 }
