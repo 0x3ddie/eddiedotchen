@@ -16,12 +16,9 @@ The purpose of this overview is to introduce robots and a surface level of the f
 
 Robots are a combination of hardware and software created by humans (for now) to alter the physical world around it and complete arbitrary jobs. The goal of the study of robotics is to better understand how bodies move and are made in order to optimize our artificial bodies.
 
-**Note:**
-Throughout our exploration, there will be frequent Notes in bold, and terms that are highlighted to link to an image or a definition.
-
 ## Mechanics of Robots
 
-Hardware is not merely a container for software; it's the robot's first layer of intelligence. In biological systems, the body performs what researchers call "morphological computation": the shape and elasticity of muscles solve control problems before the brain even gets involved. A well-designed body makes the software's job easier. A poorly designed one makes it nearly impossible.
+The hardware itself does some of the work we usually credit to software. In biological systems, the body performs what researchers call "morphological computation": the shape and elasticity of muscles solve control problems before the brain even gets involved. A well-designed body makes the software's job a lot easier, and a poorly designed one can make it nearly impossible.
 
 We need to consider several important factors in the mechanics of modern robots: the degrees of freedom for each possible configuration, which encompasses the total configuration space of the entire rigid body. You can apply DoF and configuration space thinking to essentially any rigid object, from a door to a coin.
 
@@ -29,17 +26,15 @@ One of the largest mechanical challenges is small, precise spaces like hands, wh
 
 ### Kinematics vs. Dynamics: Geometry and Physics
 
-Before diving into individual components, it helps to understand the two lenses we use to think about robotic movement.
-
 **Kinematics** is the geometry of motion.
 
-Forward kinematics is straightforward: "If I set my joint angles to X, where does my hand end up?" That's basic trigonometry. Inverse kinematics is the harder problem: "I want my hand at these coordinates x,y,z, what angles do the joints need to be?" This is computationally expensive, often has multiple valid solutions, and sometimes has none at all.
+Forward kinematics is straightforward, basically trigonometry: "If I set my joint angles to X, where does my hand end up?" Inverse kinematics is the harder problem: "I want my hand at these coordinates x,y,z, what angles do the joints need to be?" It's computationally expensive and often has more than one valid solution (sometimes none at all).
 
-The bridge between joint movement and end-effector movement is the Jacobian matrix, which maps how fast the joints are spinning to how fast the hand is moving. When this matrix becomes "singular", like when an arm is fully extended, the robot loses the ability to move in certain directions. This causes "lock-up," and it's one of the reasons you see industrial arms doing weird contortions to avoid straightening out completely.
+The Jacobian matrix connects joint movement to end-effector movement: it maps how fast the joints are spinning to how fast the hand is moving. When the matrix becomes "singular", for example when an arm is fully extended, the robot can't move in certain directions. This causes "lock-up," and it's one of the reasons you see industrial arms doing weird contortions to avoid straightening out completely.
 
 **Dynamics** is where physics enters the picture.
 
-Real robots have mass and inertia. Every movement involves fighting the inertia of the arm (which changes as it extends), dealing with Coriolis forces that pull sideways during rotation, and compensating for gravity's constant downward pull. A rigid robot must fight all of these with high-torque motors. A biological system uses tendons and springs to store this energy, turning gravity and inertia into helpers rather than enemies.
+Real robots have mass and inertia, so every movement means fighting the inertia of the arm (which changes as it extends), dealing with Coriolis forces that pull sideways during rotation, and compensating for gravity's constant downward pull. A rigid robot has to fight all of these with high-torque motors, while a biological system uses tendons and springs to store the energy and put gravity and inertia to use.
 
 ### Components
 
@@ -47,27 +42,51 @@ Robots consist of a set of hardware components, each with its own constraints an
 
 **Frame**
 
-A collection of rigid bodies connected via joints. The frame must house and accommodate every other component — motors, sensors, wiring, compute. It's the skeleton that everything else hangs on.
+A collection of rigid bodies connected via joints. The frame is basically the skeleton, and it has to house every other component, including motors, sensors, wiring, and compute.
+
+![The lower bodies of two humanoid robots on display stands with their covers off, showing the hip actuators, aluminum leg linkages, and bundles of cable.](/writing/post-industrial-china/humanoid-legs.webp)
+
+*Two humanoid frames with the covers off. I took this one in [China](/writing/post-industrial-china).*
 
 **Joints**
 
-Joints allow rigid bodies the freedom to move relative to one another. The simplest joints have 1 degree of freedom (revolute, prismatic, helical). More complex joints offer 2 or 3 degrees of freedom (cylindrical, universal, spherical). The choice of joint type at each connection point cascades through the entire design — it determines the robot's workspace, its reachable configurations, and ultimately what tasks it can perform.
+Joints allow rigid bodies the freedom to move relative to one another. The simplest joints have 1 degree of freedom (revolute, prismatic, helical). More complex joints offer 2 or 3 degrees of freedom (cylindrical, universal, spherical). The choice of joint type at each connection point cascades through the entire design: it determines the robot's workspace, its reachable configurations, and ultimately what tasks it can perform.
+
+![Six line drawings of basic joint types in two rows. Top: a block sliding on a triangular rail, a rod pivoting on a pin, and a nut on a threaded rod. Bottom: a block sliding over a flat plate, a collar on a round shaft, and a rod ending in a ball held in a socket.](/writing/deep-dive-into-robotics/joint-types.webp)
+
+*Top row: prismatic, revolute, and helical joints. Bottom row: planar, cylindrical, and spherical (ball-and-socket) joints. Drawings by Otto Lueger, public domain, rearranged into two rows, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:SiebenGelenke.jpg).*
 
 **Actuators**
 
-This is where the core conflict between "robot" design and "natural" design shows up most clearly: stiffness vs. compliance.
+The biggest conflict between "robot" design and "natural" design is in the actuators: stiffness vs. compliance.
 
 The variety of actuator types, to me, reflects an incomplete understanding of the natural body and methods of movement. We're still searching for the right approach.
 
-Hydraulic: Bulky, hard to maintain, and complex — but they exert tremendous force. Fluid is non-compressible, giving near-instant reaction speed (bandwidth). Boston Dynamics' Atlas uses hydraulics for exactly this reason. The downside: they leak and require a central pump, essentially a mechanical "heart."
+Hydraulic: Bulky, hard to maintain, and complex, but they exert tremendous force. Fluid is non-compressible, so the reaction speed (bandwidth) is near-instant, which is why Boston Dynamics' original Atlas used hydraulics. They also leak and need a central pump, basically a mechanical "heart."
 
-Electric (BLDC): The standard. Lower cost, more balanced motive power, good control authority. Most industrial robots use small electric motors spinning at ~3,000 RPM connected to massive gearboxes (100:1 reduction) to create torque. The consequence is that the robot becomes "stiff" — it can't feel the world. If it hits a wall, the gearbox absorbs the shock and might break. It needs dedicated force sensors just to know it touched something.
+![The 2013 hydraulic Atlas humanoid standing upright, with an exposed metal frame, hoses running along its limbs, and a tether cable trailing from its back to the floor.](/writing/deep-dive-into-robotics/atlas-hydraulic.webp)
 
-The alternative gaining traction is quasi-direct drive — low-ratio gears (around 6:1), used in modern quadrupeds like MIT's Mini Cheetah. The robot becomes "back-drivable": push its leg and the motor spins freely. It gains proprioception — it can sense the ground simply by monitoring motor current. This is closer to how biological limbs work.
+*The original hydraulic Atlas in 2013. Photo by DARPA, public domain, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Atlas_frontview_2013.jpg).*
 
-Pneumatic (McKibben Muscles): Much less powerful and notoriously "spongy." They're often dismissed for that reason, but that sponginess (compliance) is actually a feature when operating near humans. They appear to be a best-effort attempt at replicating natural muscle tensing and release. The real difficulty is control: gas is compressible, making precise position control mathematically chaotic.
+Electric (BLDC): The standard, with lower cost, more balanced motive power, and good control authority. Most industrial robots use small electric motors spinning at ~3,000 RPM connected to massive gearboxes (100:1 reduction) to create torque. That makes the robot "stiff," meaning it can't feel the world: if it hits a wall, the gearbox absorbs the shock and might break, and it needs dedicated force sensors to know it touched something at all.
 
-Series Elastic Actuators (SEA): A physical spring placed between the motor and the joint, mimicking a tendon. It stores energy during impact (like a foot hitting the ground) and releases it for the next step. This enables explosive movement without massive power consumption, the same trick biological systems have been using for millions of years.
+![Two yellow industrial robot arms fitted with welding torches inside a factory work cell.](/writing/deep-dive-into-robotics/welding-arms.webp)
+
+*Industrial welding arms. Photo by Phasmatisnox, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Industrial_robots_perched.jpg).*
+
+An alternative that's gaining traction is quasi-direct drive, which uses low-ratio gears (around 6:1) and shows up in modern quadrupeds like MIT's Mini Cheetah. The robot becomes "back-drivable," so if you push its leg, the motor spins freely. It also gets proprioception, since it can sense the ground just by monitoring motor current, which is closer to how biological limbs work.
+
+Pneumatic (McKibben Muscles): Much less powerful and notoriously "spongy," so they're often dismissed, although that sponginess (compliance) is useful when operating near humans. They seem like a best-effort attempt at replicating how natural muscle tenses and releases. Control is hard because gas is compressible, which makes precise position control mathematically chaotic.
+
+![Diagram of six pneumatic artificial muscle designs labeled (a) through (f): five straight tubes with different braided, ribbed, or netted sleeves between end fittings, and one made of two bulging segments.](/writing/deep-dive-into-robotics/pneumatic-muscles.webp)
+
+*Different types of pneumatic artificial muscle. Figure from [doi:10.3390/act11100288](https://doi.org/10.3390/act11100288), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Pneumatic_muscles.jpg).*
+
+Series Elastic Actuators (SEA): A physical spring between the motor and the joint, acting as a tendon. It stores energy during impact (like a foot hitting the ground) and releases it for the next step, which allows explosive movement without massive power consumption. Biological systems have been doing this for millions of years.
+
+![Two panels. (a) A block diagram: the desired force goes to a controller, then a motor, then an elastic element, then the load, with the measured force fed back. (b) A photo of a series elastic actuator with its output rod, springs, sensor, motor, and ball screw labeled.](/writing/deep-dive-into-robotics/series-elastic-actuator.webp)
+
+*Figure by Manuel Cestari Soto, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:1-a-Schematic-Diagram-of-Series-Elastic-Actuators-44-b-Series-Elastic-Actuator.png).*
 
 Electro Nanotubes: A promising technology still undergoing testing. A variant of carbon nanotubes with a degree of elasticity, allowing them to stretch and contract like natural muscles. Has the potential to give humanoids more explosive power in the future.
 
@@ -77,29 +96,49 @@ Actuators can produce speed and torque that are too high or too low for the inte
 
 The main types each serve different roles:
 
-Harmonic Drives offer zero-backlash precision for arms and manipulation tasks. Very expensive, very fragile.
+Harmonic Drives give zero-backlash precision for arms and manipulation tasks, but they're very expensive and fragile.
+
+![The three parts of a harmonic drive laid on a table: the wave generator bearing, the thin flexspline cup, and the rigid circular spline ring with bolt holes.](/writing/deep-dive-into-robotics/harmonic-drive.webp)
+
+*A Harmonic Drive set: wave generator (top left), flexspline (top right), and circular spline (bottom). Photo by Pieceofmetalwork, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Harmonic_Drive_AG_strain_wave_gear_set.jpg).*
 
 Planetary Gears are robust and commonly used in legs.
 
-Cable Drives use steel cables (essentially tendons) to move heavy motors away from the joints; for example, placing motors in the torso to actuate the fingers. This reduces limb inertia, allowing faster movement. It's the same principle behind our own forearms: mostly tendon, with the muscle bulk up near the elbow.
+![Animated 3D render of a planetary gearbox: blue planet gears turn inside a gray ring gear and drive a red carrier with an output gear on top, while a green shaft enters from below.](/writing/deep-dive-into-robotics/planetary-gears.webp)
+
+*Animation by Laserlicht, [CC0](https://creativecommons.org/publicdomain/zero/1.0/), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Planetary_Gear_Animation.gif).*
+
+Cable Drives use steel cables (essentially tendons) so the heavy motors can sit away from the joints, for example in the torso, pulling on the fingers. That reduces limb inertia and allows faster movement. Our forearms work the same way, with the muscle bulk up near the elbow and mostly tendon toward the hand.
+
+![The Shadow Dexterous Hand holding a light bulb between its fingers, with bundles of tendons and actuators running down into the forearm.](/writing/deep-dive-into-robotics/shadow-hand.webp)
+
+*The Shadow Dexterous Hand, whose fingers are pulled by tendons from actuators in the forearm. Photo by Richard Greenhill and Hugo Elias of the Shadow Robot Company, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Shadow_Hand_Bulb_large.jpg).*
 
 **Power Source**
 
-Lithium-Ion / Li-Po: The standard for mobile robotics due to high energy density.
+Lithium-Ion / Li-Po: The standard for mobile robots because of their high energy density.
 
-Tethered: Many research robots stay plugged into the wall. Between heavy compute and sustained actuation, battery life remains one of the hardest unsolved problems in mobile robotics.
+Tethered: Many research robots just stay plugged into the wall. With heavy compute and sustained actuation, battery life is still one of the hardest unsolved problems in mobile robotics.
 
 **Sensors and Intelligence**
 
-Robots have two modes of sensing, and the current "big data" trend over-indexes on one while ignoring the other.
+Robots sense in two ways, and the current "big data" trend over-indexes on the first and mostly ignores the second.
 
-Exteroception (external sensing): LiDAR, cameras, depth sensors: "Where is the door?" High bandwidth but requires massive compute (CNNs, Transformers). Processing an image takes 30-100ms. Too slow for reflexes or real 'real-time'.
+Exteroception (external sensing): LiDAR, cameras, and depth sensors, answering questions like "Where is the door?" It's high bandwidth but needs massive compute (CNNs, Transformers), and processing an image takes 30-100ms, which is too slow for reflexes or real 'real-time'.
 
-Proprioception (body awareness): IMUs for balance and orientation, encoders for joint angles, torque sensors for feeling how hard the world is pushing back. Latency under 1ms.
+![Four Velodyne lidar sensors side by side: a large boxy unit with two lenses, a tall silver cylinder with a window, and two short cylinders with blue bands.](/writing/deep-dive-into-robotics/lidar.webp)
 
-Here's the key insight: a human can walk in the dark. What's stopping robots? In my opinion, we don't need vision transformers to balance; we need highly tuned spinal reflexes. Trying to solve walking primarily through vision is computationally wasteful. The proprioceptive foundation has to be solid first.
+*Velodyne lidar sensors: an HDL-64E, an HDL-32E, a Puck, and an Ultra Puck. Image by APJarvis, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), cropped, via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Velodyne_ProductFamily_BlueLens_32GreenLens.png).*
 
-Beyond sensors, the compute stack includes CPUs, AI chips, and GPUs running ML algorithms for learning from tasks, planning paths, and performing autonomous complex movements.
+Proprioception (body awareness): IMUs for balance and orientation, encoders for joint angles, and torque sensors for how hard the world is pushing back, all with latency under 1ms.
+
+![A small red SparkFun 9DoF Razor IMU circuit board with a microcontroller, a motion sensor chip, and labeled pin holes around the edges.](/writing/deep-dive-into-robotics/imu-board.webp)
+
+*A 9-axis IMU board, the SparkFun 9DoF Razor IMU M0. Photo by SparkFun, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:SparkFun_9DoF-Razor-IMU-M0_SAMD21%2BMPU-9250_14001-04.jpg).*
+
+A human can walk in the dark, so what's stopping robots? I don't think robots need vision transformers to balance. They need highly tuned spinal reflexes, and trying to solve walking mainly through vision is computationally wasteful. I'd get the proprioceptive foundation solid first.
+
+Then there's compute: CPUs, AI chips, and GPUs running the ML algorithms that learn tasks, plan paths, and carry out complex movements on their own.
 
 ### The Chain of Command
 
@@ -109,11 +148,15 @@ Command (Software, Intelligence, Wiring) → Actuation (Direct command to move) 
 
 ### Form Factor
 
-Modern robots appear in three main form factors: arms, bipeds, and quadrupeds. Each has tradeoffs, and selecting one has downstream consequences for the operating environment.
+Most modern robots are arms, bipeds, or quadrupeds. Each has tradeoffs, and the choice affects which environments the robot can work in.
 
-A concept I think is worth noting: **Morphological Computation**: the idea that the body itself computes. A "Passive Dynamic Walker," a robot with no motors at all, can walk down a slope purely through the pendulum physics of its legs. If we design the body correctly, the software doesn't need to "learn" to walk; walking becomes the natural state. Basic examples are like slinky toys or suction cups in assembly lines. As you can imagine, they're single purpose designs (can a slinky climb a wall?).
+A concept I think is worth noting is **Morphological Computation**, the idea that the body itself computes. A "Passive Dynamic Walker," a robot with no motors at all, can walk down a slope just from the pendulum physics of its legs. If the body is designed right, the software doesn't need to "learn" to walk, because walking is the natural state. Basic examples are like slinky toys or suction cups in assembly lines. As you can imagine, they're single purpose designs (can a slinky climb a wall?).
 
-This is where the humanoid question gets interesting. We build humanoids because our environment is anthropogenic: stairs, door handles, chairs were all designed for human bodies. Bipedalism makes sense for navigating our world. But biologically, it's unstable and energy-inefficient. Building a humanoid forces us to solve hard control problems (balancing an inverted pendulum) that wouldn't exist if we let form follow function (a hexapod, for instance, is inherently stable).
+![Animated simulation of a passive dynamic walker: a pair of unpowered legs stepping down a shallow white ramp over a checkered floor.](/writing/deep-dive-into-robotics/passive-dynamic-walker.webp)
+
+*A passive dynamic walker simulated in Webots. Animation by Stpedraz, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Passive_dynamic_walker.gif).*
+
+We build humanoids because our environment is anthropogenic: stairs, door handles, and chairs were all designed for human bodies, so bipedalism makes sense for getting around our world. But biologically it's unstable and energy-inefficient, and building a humanoid forces us to solve hard control problems (balancing an inverted pendulum) that wouldn't exist if we let form follow function. A hexapod, for instance, is inherently stable.
 
 Here's where we begin the transition to software: each form factor is heavily dependent on data collected from that exact form. Software learns to take actions based on specific joint, sensor, and actuator data. Significant changes in robot hardware render previous software essentially obsolete.
 
@@ -188,7 +231,7 @@ Simultaneous Localization and Mapping (SLAM) systems use robotic sensor data to:
 SLAM systems depend on a combination of LiDAR sensors, cameras, IMUs, and other sensors. They use a technique called sensor fusion to synthesize all this data so it can be used to construct a single map.
 
 **Important:**
-If sensors were perfectly accurate, SLAM could be trivially solved - the robot would be able to understand its exact trajectory and could perfectly construct a map of its environment with point-wise depth data using LiDAR.
+If sensors were perfectly accurate, SLAM could be trivially solved: the robot would be able to understand its exact trajectory and could perfectly construct a map of its environment with point-wise depth data using LiDAR.
 
 The challenge with SLAM comes in the fact that sensors have some error. As the robot navigates the environment, this error slowly accumulates, causing the robot to miscalculate where it has moved (due to slightly inaccurate IMU readings) which then distorts it's understanding of the environment since this shifts the relative position of different points.
 
@@ -455,13 +498,13 @@ With more data, current state-of-the-art architectures could likely scale up to 
 
 The industry consensus is that data is the current constraint limiting progress in robotics. And within the deep learning framework, this is correct: data is the binding bottleneck.
 
-But I want to push on this consensus, because I think it misses something important…
+But I think this consensus misses something.
 
 ### Hardware is Upstream
 
-The standard narrative goes: we have the compute, we have the architectures, we just need more data. Scale the data and the models will generalize. This reasoning works for LLMs because the internet already existed! Decades of human text generation created a dataset of sufficient scale and diversity. We just had to scrape and clean.
+The usual argument is that we have the compute and the architectures, and we just need more data: scale the data and the models will generalize. That reasoning works for LLMs because the internet already existed! Decades of people writing text had produced a dataset big and diverse enough, and we just had to scrape and clean it.
 
-But the reason we don't have enough robotics data isn't just that nobody has collected it yet. It's that the hardware required to collect high-quality, diverse manipulation data barely exists.
+With robots, nobody has collected that much data yet, but the bigger issue is that the hardware needed to collect high-quality, diverse manipulation data barely exists.
 
 Consider the state of play:
 
@@ -469,37 +512,37 @@ Consider the state of play:
 
 **Note:** VLA architectures like pi0 certainly take in the robot state alongside vision and language tokens, so it's not purely vision driven architecture. But our nuance still holds: what VLA models sense are joint-level proprioception, meaning the robot knows where its joints are, how hard it's pushing, etc. This is not the same as contact-level proprioception that enables us to detect if something is slipping out of our hands, texture, shear forces, etc. The fact that we can detect one half of the proprioception need tells us that the software is ready to collect this data, but the hardware is not there to allow robots to sense at the contact level yet, thereby preventing true generalization.
 
-**The sensing gap.** Current VLA models like pi0 do pair vision with proprioceptive data; joint angles, velocities, and torques are fed into the model alongside camera and language inputs. This is a meaningful step, and the architecture is clearly capable of ingesting multimodal sensory data. But the proprioception available from current hardware is joint-level: the robot knows where its elbow and wrist are, how fast they're moving, and how hard the motors are pushing. What it doesn't have is contact-level sensing: pressure distribution across the fingertips, micro-slippage, shear forces, texture. Consider something as simple as picking up an egg. The robot can be trained on hundreds of hours of grasping data and know exactly what joint angles to set (which is actually what these flagship datasets are, hundreds of hours of data on varying elementary level tasks like folding laundry), but if the egg is slightly larger than expected, or wet, or oriented differently, it has no way to detect that at the point of contact. It fails at step one. A human wouldn't even think about this: your fingertips would register the size mismatch and adjust grip force before your brain consciously processed it. That reflexive contact sensing is the signal that's entirely absent from current datasets, not because nobody thought to include it, but because the hardware to capture it at sufficient resolution, durability, and cost doesn't exist yet. The software is ready to consume richer sensory data. The sensors aren't producing it.
+**The sensing gap.** Current VLA models like pi0 do pair vision with proprioceptive data: joint angles, velocities, and torques go into the model alongside camera and language inputs. That's a real step, and it shows the architecture can take in multimodal sensory data. But the proprioception current hardware provides is joint-level. The robot knows where its elbow and wrist are, how fast they're moving, and how hard the motors are pushing, but it has no contact-level sensing (pressure distribution across the fingertips, micro-slippage, shear forces, texture). Take picking up an egg. The robot can be trained on hundreds of hours of grasping data and know exactly what joint angles to set (which is actually what these flagship datasets are, hundreds of hours of data on varying elementary level tasks like folding laundry), but if the egg is slightly larger than expected, or wet, or oriented differently, it can't detect that at the point of contact, so it fails right away. A human wouldn't even think about it, because your fingertips register the size mismatch and adjust grip force before your brain consciously processes it. Current datasets are missing that reflexive contact sensing entirely, and the reason is hardware: nothing captures it at enough resolution and durability for a low enough cost yet. The software could already use richer sensory data if the sensors produced it.
 
-**The actuator gap.** A robot built on stiff 100:1 gearboxes physically cannot perform gentle, compliant manipulation. No amount of training data teaches it behaviors its hardware mechanically cannot execute. The stiffness vs. compliance problem we discussed earlier isn't just an engineering preference; it determines what behaviors are learnable at all. Back-drivable, compliant actuators expand the space of trainable skills. Stiff actuators constrain it.
+**The actuator gap.** A robot built on stiff 100:1 gearboxes physically can't do gentle, compliant manipulation, and no amount of training data will teach it something its hardware can't mechanically execute. So the stiffness vs. compliance problem from earlier decides what behaviors are learnable at all, with back-drivable, compliant actuators widening the set of trainable skills and stiff ones narrowing it.
 
-**The power gap.** Battery life directly limits data collection. Many research robots remain tethered to the wall because sustained compute and actuation drain batteries in hours. For deployed robots collecting real-world data (the strategy every company is pursuing), limited runtime means limited data per deployment cycle. But this becomes a throughput AND a distribution problem. A robot tied to a research facility has a hard ceiling on how useful its data can be. It never encounters the unpredictable variation of real environments: different surfaces, lighting, objects, people. The model it trains is fundamentally only prepared for pre-generated scenarios, which is limited to what historically happened or the developers' imagination. Without the ability to explore the world untethered, we're either building complex pipelines to bring real-world data to the robot (which has the same signal limitations as repurposing internet video), or accepting that the model will be brittle outside the lab.
+**The power gap.** Battery life limits data collection directly. Many research robots stay tethered to the wall because sustained compute and actuation drain batteries in hours, and for deployed robots collecting real-world data (the strategy every company is pursuing), limited runtime means limited data per deployment cycle. But this becomes a throughput AND a distribution problem. A robot tied to a research facility never runs into the unpredictable variation of real environments, like different surfaces, lighting, objects, and people, so its data can only be so useful. The model it trains is only prepared for pre-generated scenarios, which is limited to what historically happened or the developers' imagination. If robots can't explore the world untethered, we either build complex pipelines to bring real-world data to the robot (which has the same signal limitations as repurposing internet video), or accept that the model will be brittle outside the lab.
 
-This reframes the problem into: Data is the bottleneck within the current paradigm. Hardware is the bottleneck of the current paradigm.
+So data is the bottleneck within the current paradigm, but hardware is the bottleneck of the paradigm itself.
 
-The reason we need such astronomical amounts of data is partly because the hardware is so limited that models must compensate through brute-force learning for what better hardware would provide naturally. This connects directly to morphological computation: if the body itself solves part of the control problem, the software (and therefore the data) has to solve less.
+Part of the reason we need such astronomical amounts of data is that the hardware is so limited that models have to brute-force learn what better hardware would provide naturally. It's the morphological computation idea again: if the body solves part of the control problem, the software (and so the data) has less to solve.
 
-The industry has converged on "data is the constraint" because data is the lever they can pull right now with existing hardware. But hardware limitations are upstream: they constrain what data can be collected, what tasks can be attempted, and how much each datapoint is actually worth. Better hardware doesn't eliminate the data problem, but it makes the data problem tractable, because each datapoint carries much richer signal.
+The industry has settled on "data is the constraint" because data is the lever they can pull right now with existing hardware. But hardware limitations are upstream of that. They limit what data can be collected, what tasks can be attempted, and how much each datapoint is actually worth. Better hardware wouldn't get rid of the data problem, but it would make it tractable, since each datapoint would carry much richer signal.
 
 ### What Hardware Progress Looks Like
 
-So what specific improvements would shift the landscape? There are several frontiers, some within reach and some further out.
+Here are the improvements I think would matter most. Some are within reach and some are further out.
 
-**Materials engineering.** The actuators we have today are fundamentally limited by the materials they're made from. Electric motors hit thermal limits; hold a static load too long and they overheat, unlike bone which locks in place passively. Carbon nanotube artificial muscles, electroactive polymers, and other soft actuator research could eventually give us actuators with muscle-like force density, compliance, and efficiency. These are still largely in the lab, but they represent a path toward actuators that don't force us to choose between power and compliance.
+**Materials engineering.** Today's actuators are limited by what they're made of. Electric motors hit thermal limits: if they hold a static load too long they overheat, while bone just locks in place passively. Carbon nanotube artificial muscles, electroactive polymers, and other soft actuator research could eventually give us actuators with muscle-like force density, compliance, and efficiency. They're still mostly in the lab, but they could get us actuators that don't force a choice between power and compliance.
 
-**Miniaturization.** The hand problem is ultimately a packaging problem: fitting enough degrees of freedom, actuation power, and sensing into a volume the size of a useful hand. Progress in MEMS (micro-electro-mechanical systems), miniaturized force sensors, and compact motor designs all push this forward. Cable-driven designs that move motors to the forearm or torso help, but the long-term goal is actuators small and powerful enough to sit inside the finger itself.
+**Miniaturization.** The hand problem is mostly a packaging problem, fitting enough degrees of freedom, actuation power, and sensing into something the size of a useful hand. MEMS (micro-electro-mechanical systems), miniaturized force sensors, and compact motor designs all help here. So do cable-driven designs that move the motors to the forearm or torso, but the long-term goal is actuators small and powerful enough to sit inside the finger.
 
-**Tactile sensing.** This may be the single most impactful near-term hardware improvement. Dense tactile sensor arrays on fingertips, capable of measuring pressure distribution, shear forces, texture, and temperature, would transform the quality of manipulation data overnight. Systems like GelSight and BioTac exist but remain expensive, fragile, and low-resolution compared to human skin. Scaling tactile sensing to be cheap, durable, and high-resolution is a materials and manufacturing problem, not a software one.
+**Tactile sensing.** This may be the most impactful near-term hardware improvement. Dense tactile sensor arrays on fingertips that measure pressure distribution, shear forces, texture, and temperature would transform the quality of manipulation data overnight. Systems like GelSight and BioTac exist, but they're still expensive, fragile, and low-resolution compared to human skin, and making tactile sensing cheap, durable, and high-resolution is a materials and manufacturing problem more than a software one.
 
-**Power density.** Better batteries (solid-state, lithium-sulfur) or more efficient actuators directly extend operational time, which directly extends data collection windows. Alternatively, hybrid approaches, like robots that can hot-swap batteries, or operate on wireless charging pads between tasks, could mitigate the problem even without battery breakthroughs.
+**Power density.** Better batteries (solid-state, lithium-sulfur) or more efficient actuators mean longer operating time, and so longer data collection windows. Hybrid approaches could also help without any battery breakthrough, like robots that hot-swap batteries or sit on wireless charging pads between tasks.
 
 ### Feedback Loops
 
 The relationship between hardware and data isn't linear, but a feedback loop.
 
-Better hardware enables richer data collection (more dexterous manipulation, finer sensing, longer runtimes). Richer data trains better models. Better models expose the next hardware limitation, the thing that's now the weakest link. This drives the next round of hardware improvement.
+Better hardware allows richer data collection (more dexterous manipulation, finer sensing, longer runtimes), which trains better models, which then expose the next hardware limitation, whatever is now the weakest link, and that drives the next round of hardware improvement.
 
-We're currently stuck in the early stage of this loop, where the hardware is so limited that even our best data collection efforts produce low-signal datasets relative to the complexity of the problem. The inflection point comes when hardware is good enough that data collection becomes the genuine bottleneck: where the robots can do the tasks, they just haven't seen enough examples yet. We're not there.
+Right now we're stuck early in this loop, where the hardware is limited enough that even our best data collection produces low-signal datasets for how complex the problem is. Things change once hardware is good enough that data collection really is the bottleneck (the robots can do the tasks and just haven't seen enough examples), and we're not at that point yet.
 
 ### Data Scaling (optional read)
 
@@ -513,18 +556,18 @@ We can consider the relative complexity:
 - Generative models trained on trillions of video tokens still fail to understand the nuances of real-world physics
 
 Looking at current state-of-the-art dataset sizes:
-- BC-Z — 25,877 expert demonstrations (125 hours of robot time) across 100 tasks
-- RT-1 — 130k episodes across 700 tasks and 13 robots, collected over 17 months
-- ACT — 30-60 minutes of data per task, ~120,000 total timesteps
-- pi0 — 903M timesteps across 68 tasks
+- BC-Z: 25,877 expert demonstrations (125 hours of robot time) across 100 tasks
+- RT-1: 130k episodes across 700 tasks and 13 robots, collected over 17 months
+- ACT: 30-60 minutes of data per task, ~120,000 total timesteps
+- pi0: 903M timesteps across 68 tasks
 
-pi0 was trained across 7 distinct robot configurations: single-arm, dual-arm, and mobile manipulators, on approximately 10,000 hours of demonstration data across 68 tasks. This is legitimately diverse and represents the largest robot learning experiment to date. However, every platform in the mix uses parallel jaw grippers or similar low-DoF end effectors. None feature dexterous multi-finger hands. Obviously not a criticism because they're doing very necessary and impressive work, but a spotlight on the limitation of our times. The most complex manipulation comes from dual-arm coordination (two grippers working together), which enables impressive tasks like laundry folding but still represents a fundamentally simpler problem than the kind of dexterous, contact-rich manipulation that general-purpose humanoids will require.
+pi0 was trained across 7 distinct robot configurations (single-arm, dual-arm, and mobile manipulators) on approximately 10,000 hours of demonstration data across 68 tasks. That's legitimately diverse, and it's the largest robot learning experiment to date. But every platform in the mix uses parallel jaw grippers or similar low-DoF end effectors, and none have dexterous multi-finger hands. Obviously not a criticism because they're doing very necessary and impressive work, but a spotlight on the limitation of our times. The most complex manipulation comes from dual-arm coordination (two grippers working together), which allows impressive tasks like laundry folding but is still a simpler problem than the dexterous, contact-rich manipulation general-purpose humanoids will need.
 
 Though it's impossible to predict exactly how much data general-purpose robotics will require, the problem is clearly far more complex than LLMs. Saying we'll need 100x more tokens is likely a large underestimate. We may need hundreds of trillions of tokens or more to approach the generalization needed.
 
-But here's the key insight: the amount of data we need is not independent of the hardware we collect it with. Higher-fidelity hardware (better sensing, more dexterous manipulation, compliant actuators) produces data with more signal per timestep. A robot with dense tactile sensing collecting a single grasp attempt generates orders of magnitude more useful information than a 2-finger gripper with only a camera. Better hardware effectively compresses the data requirement.
+But the amount of data we need depends on the hardware we collect it with. Higher-fidelity hardware (better sensing, more dexterous manipulation, compliant actuators) produces data with more signal per timestep, so a single grasp attempt by a robot with dense tactile sensing generates orders of magnitude more useful information than one by a 2-finger gripper with only a camera, which means better hardware effectively lowers how much data you need.
 
-To finalize: not all data is created equal. This means the path to general-purpose robotics is not just "collect more data." It's "build better hardware so that less data goes further."
+So not all data is equal. I think the path to general-purpose robotics means building better hardware so that less data goes further, on top of collecting more data.
 
 ### Data Collection
 
@@ -544,7 +587,7 @@ However, simulation can only be as good as the physics it models. Current simula
 
 Some researchers have proposed using world models learned by generative AI to create richer simulations. But as we've noted, current frontier models like Sora still don't understand physical interactions well enough to make this viable.
 
-Eric Jang, CTO of 1x, believes advanced simulation will ultimately be necessary for general-purpose robotics, and he makes a strong case. But the reality today is that simulation alone won't get us there. It will likely play a complementary role - useful for pre-training, reinforcement learning on specific skills, and testing, while real-world data remains essential for the final push toward generalization.
+Eric Jang, CTO of 1x, believes advanced simulation will ultimately be necessary for general-purpose robotics, and he makes a strong case. But today, simulation alone won't get us there. It will probably play a complementary role, useful for pre-training, reinforcement learning on specific skills, and testing, while real-world data stays essential for the final push toward generalization.
 
 **3. Real-World Data**
 
@@ -564,16 +607,16 @@ For this strategy to work, deployed robots need to be revenue-generating, or the
 
 This brings us to an essential tension, where we can extrapolate from Rich Sutton's Bitter Lesson and apply it to robotics, but with an important caveat.
 
-The Bitter Lesson argues that general methods leveraging computation (search and learning) ultimately win over approaches that try to encode human knowledge. Applied to robotics, this suggests: don't try to hand-engineer manipulation skills, just scale the data and compute and let the model learn.
+The Bitter Lesson argues that general methods that use computation (search and learning) eventually beat approaches that try to encode human knowledge. For robotics, that would mean not hand-engineering manipulation skills and instead scaling data and compute and letting the model learn.
 
 But LLMs fundamentally address a different problem from robotics. As stated in our overview, robotics at its core is a junction of rigid bodies working together to alter the physical world. To put it in the words of Prof. Fei-Fei Li, language is a human abstraction of the physical world, and by describing this world through tokens, an unnatural, humanized representation, we logically inherit some loss.
 
-**Note:** Totally interesting caveat here, but there is research on how training with different languages (like Mandarin, a symbolic language) can lead to 30-40% increases in efficiency. Such a variable means language fundamentally shapes what a model can efficiently learn about the physical world. This reinforces the case that token-based representations may be insufficient for robotics… if the language layer introduces variable and unpredictable loss, the models built on top of it are learning a distorted map of physics. The body's own sensory data (proprioception, tactile feedback) doesn't have this problem. Physics doesn't need to be translated into words first.
+**Note:** Totally interesting caveat here, but there is research on how training with different languages (like Mandarin, a symbolic language) can lead to 30-40% increases in efficiency. If a variable like that matters, language shapes what a model can efficiently learn about the physical world. To me that's more evidence that token-based representations may be insufficient for robotics: if the language layer introduces variable and unpredictable loss, the models built on top of it are learning a distorted map of physics. The body's own sensory data (proprioception, tactile feedback) doesn't have this problem, since physics doesn't need to be translated into words first.
 
-The Bitter Lesson assumes the bottleneck is always software and data. But in robotics, the bottleneck may be the body itself. You can't learn your way past hardware that physically can't perform the task. You can't sense what your sensors can't detect. You can't scale data quality beyond what your actuators and sensors are capable of producing.
+The Bitter Lesson assumes the bottleneck is always software and data, but in robotics it may be the body itself. No amount of learning gets past hardware that physically can't perform the task, a robot can't sense what its sensors can't detect, and data quality can't scale past what the actuators and sensors are able to produce.
 
-This doesn't mean the Bitter Lesson is wrong for robotics… eventually, with sufficient hardware, scaling data and compute will likely dominate. But it does mean the lesson has a prerequisite that the AI industry hasn't had to reckon with until now: the compute has to be embodied, and the body has to be good enough for the scaling to work.
+I don't think the Bitter Lesson is wrong for robotics. Eventually, with good enough hardware, scaling data and compute will probably dominate. But the lesson has a prerequisite the AI industry hasn't had to deal with until now: the compute has to be embodied, and the body has to be good enough for scaling to work.
 
-The companies that win general-purpose robotics won't just be the ones with the most data or the best models. They'll be the ones that close the hardware gap first: building hands that can actually manipulate, sensors that can actually feel, and actuators that can actually comply, so that when they do scale data collection, every datapoint counts.
+I think the companies that win general-purpose robotics will be the ones that close the hardware gap first (hands that can manipulate, sensors that can feel, and compliant actuators), not just the ones with the most data or the best models, because once they scale data collection, each datapoint will be worth more.
 
 Thanks for reading. Feel free to reach out at echen1246@gmail.com for more questions or answers.
