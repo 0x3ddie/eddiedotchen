@@ -1,0 +1,83 @@
+---
+title: "Thoughts on Post-Industrial China"
+description: "Two weeks visiting robotics labs and startups in China: where their data comes from, where generalization stops, and what daily life is like."
+date: "September 19, 2026"
+---
+
+I spent some time in China. This is an expanded version of a thread on [X](https://x.com/ayocheddie/status/2107999858791797145).
+
+A friend and I wanted to see ground zero for hardware being built at scale. We reached out to a bunch of startups and individual researchers on LinkedIn for coffee chats and visits. Almost all the researchers we talked to knew conversational English or did some kind of degree in the US. I took as many pictures as I could when our cameras weren't taped. These are my impressions, good and bad.
+
+![A visitor in a black T-shirt and backpack stands with arms crossed, looking at the AgiBot (智元) sign in the company's lobby, next to a large video screen and a small service robot.](/writing/post-industrial-china/agibot-lobby.webp)
+
+*Zero to One* is one of the most influential pieces of literature on startup culture, and personally, one of my favorite books. Nowhere is the difference between 0 and 1 more apparent than in Shenzhen, China.
+
+There's a big difference between 0→1 and 1→100. The US still has a lot of the 0→1: base models and new architectures. China has a lot of the 1→100: hardware, supply chain, deployment, and infrastructure.
+
+Most of the tech we saw wasn't SOTA or individually groundbreaking, but the scale of deployment unlocked a ton of data.
+
+![Two visitors, faces covered with robot emoji, sit on a lobby bench between two seated humanoid robots, one white with a black visor and one beige, in front of a starry video wall.](/writing/post-industrial-china/robots-bench.webp)
+
+## Data is the bottleneck
+
+The biggest labs we visited had a common bottleneck, and it was data. (I wrote more about how robot data gets collected in my [robotics post](/writing/deep-dive-into-robotics).)
+
+We got to try the teleop rigs ourselves. They're super sensitive, and there's 100% a real skill floor for operators.
+
+One lab told us that 8 hours of teleop gets you about 1 hour of quality data. I'd estimate a full-time operator makes about 300 usable hours a year. Labs want hundreds of thousands of hours, so that's hundreds to thousands of operator-years. It's kind of a labor problem as much as an ML one.
+
+One of the teleop facilities we visited in Shanghai had dozens of floor techs and was considered small to medium sized. The company had around two to three dozen more of these facilities spread across the country.
+
+Also, the data that makes it through is how trained operators move through the rig, which isn't really how people move their hands. I wonder if that's part of the ceiling.
+
+Some rejected data might not stay wasted if labs are starting to keep failed attempts and error recoveries as training data, and RL from corrections is getting big. Some newer architectures split the data problem. They learn "what motion" from cheap human video (latent actions), and use teleop to ground that in "how this exact robot does it." The goal is to need fewer robot-specific actions.
+
+Researchers described emergent behavior with scale. New behaviors show up across 100, 1,000, and 10,000+ hours. Those can still be skills inside the training distribution, though, which isn't necessarily generalization to new tasks or environments.
+
+## American exports
+
+Some teams build on American exports: Physical Intelligence's π models ([π0.5 is open](https://github.com/Physical-Intelligence/openpi)) and NVIDIA's Jetson Orins. The biggest lab we visited runs its own stack, though. Most of the humanoid customers we heard about were researchers, universities, and startups.
+
+Some startups are hurt badly by FCC bans when their moat relies on iterating and shipping fast, since conditional exemptions vary (mostly for older approved models).
+
+Applied software felt like an area where the US had an edge. The US is still strongest in base models, and if those are open, a lot of the edge goes to whoever builds the next one or whoever has the data to post-train best. But in my opinion it's best for all labs to keep distilling and playing ping pong with improving models.
+
+## Where generalization stops
+
+Generalization still seems limited from what we saw. New objects mostly work, but novel task combinations don't really. I think new objects work because the VLM already knows what objects are from web data. But web data usually lacks direct force and tactile measurements.
+
+You can't train a robot on every possible task in an open environment. A bedroom feels closed but is still too open, and a street is way worse. And deployment data is pretty narrow. A million hours of bin picking won't get you a bedroom.
+
+In my opinion the most commercially viable option right now is teleop-trained policies in controlled settings, which makes sense for a factory floor.
+
+World models are definitely a priority as training infrastructure (synthetic data, digital twins, predicting future states), and they're also showing up in inference pipelines, often offboard. MiniMax's video models came up as really strong on physics, which matters since a lot of world models build on video generators.
+
+## Hardware
+
+Almost all the labs and startups we visited were largely vertically integrated, but a lot of them pull parts from the same suppliers in the same area.
+
+![The lower bodies of two humanoid robots on display stands with their covers off, showing the hip actuators, aluminum leg linkages, and bundles of cable.](/writing/post-industrial-china/humanoid-legs.webp)
+
+I think hands are still the hardest part to solve. Some labs go modular and let you swap in third-party hands instead of designing their own. Swappable hands are modular in hardware but can be anti-modular in learning, because a new hand can change the action space and need additional data.
+
+Whenever I see a robot demo now I ask: did they build the environment around the robot, or did the robot adapt? Usually it's the first one.
+
+## Living inside a data center
+
+Infrastructure at scale is eye-boggling. I wish we had real intercity transit at home. A bullet train linking SF, LA, and San Diego would be amazing. High-speed rail is the original 1→100 story: built on licensed foreign designs, then localized and scaled into the world's largest network.
+
+It feels like living inside a data center. Cameras, public services, drone delivery, and payments all generate massive amounts of data. Public spaces are safe, but at what cost? It obviously feels invasive. It's the great debate of privacy versus security. It reminds me of the same loop the robotics labs are building: dense deployment, continuous data, better models, more deployment.
+
+Young people seem to feel intense pressure to keep performing. The researchers we met were the cream of the crop, with incredibly rigorous educations. Those who fall through the cracks often turn to gig work to support themselves and their families. There are some fallback job options too. In some public apps, even the one for your subway QR code, local job listings for street sweepers and sanitation workers are a click or two away. Some pay around 5,800 RMB a month, or about $860.
+
+Abundant gig work is convenient for tourists and white-collar workers, but it means long, crowded, exhausting days for the people doing it. Those workers run the data-center city, and some of their jobs could be threatened as drones and robots scale.
+
+Social media is prevalent in the US but almost life itself in China. Douyin, Rednote, and others command attention nonstop. Live entertainment turns into live advertising. Walk into a car dealership or a phone store and you'll probably see someone with four or five phones streaming to showcase products.
+
+Rednote doubles as a search engine for restaurants, travel, and reviews. We mostly used WeChat and its mini-programs for subway QR codes, Meituan to order food and drone delivery, Dianping for food discounts (it doubles as Yelp for finding the best-rated food), and DiDi for taxis.
+
+![A Meituan delivery drone carrying a yellow box hovers above a Meituan drone delivery locker labeled "Drone Delivery Airport," which has a security camera mounted on its canopy.](/writing/post-industrial-china/drone-delivery.webp)
+
+QR codes and mobile payments are great but sometimes finicky. WeChat mini-programs got frustrating at times, which I blame on the translation layer in the Western versions. Some services still seem to assume a Chinese phone number or bank card. It's infrastructure at scale, built for insiders.
+
+Everyone thought I was Korean, apparently because lifting isn't too common in China (protein powder costs $100 for some friends there).

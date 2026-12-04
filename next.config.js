@@ -98,6 +98,17 @@ module.exports = withMDX({
         destination: "/engineering.md",
         permanent: true,
       },
+      // The China post was a placeholder at this slug before it was written.
+      {
+        source: "/writing/0-1-2-100",
+        destination: "/writing/post-industrial-china",
+        permanent: true,
+      },
+      {
+        source: "/writing/0-1-2-100.md",
+        destination: "/writing/post-industrial-china.md",
+        permanent: true,
+      },
     ];
   },
   async rewrites() {
