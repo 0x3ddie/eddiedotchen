@@ -1,6 +1,6 @@
+import { Fragment } from "react";
 import {
   Heading,
-  Stack,
   Flex,
   Text,
   Divider,
@@ -50,39 +50,23 @@ const ScalingBook: NextPageWithLayout<ScalingBookProps> = ({ chapters }) => {
             No chapters published yet — check back soon.
           </Text>
         ) : (
-          <Flex direction="column" align="flex-start" width="100%">
-            {chapters.map((chapter) => {
-              const officialTitle =
-                OFFICIAL_TITLES[chapter.order] ?? chapter.title;
-              return (
-                <Stack key={chapter.slug} width="100%">
-                  <NextLink
-                    href={`/writing/scaling-book/${chapter.slug}`}
-                    passHref
-                    legacyBehavior
-                  >
-                    <ChakraLink _hover={{ textDecoration: "none" }}>
-                      <Stack mb={4} width="100%">
-                        <Divider margin="8px 0 !important" width="100%" />
-                        <Stack>
-                          <Heading
-                            as="h2"
-                            size="md"
-                            marginTop="8px !important"
-                            mb="0px !important"
-                          >
-                            Chapter {chapter.order}: {officialTitle}
-                          </Heading>
-                          {chapter.description && (
-                            <Text my={0}>{chapter.description}</Text>
-                          )}
-                        </Stack>
-                      </Stack>
-                    </ChakraLink>
-                  </NextLink>
-                </Stack>
-              );
-            })}
+          <Flex direction="column" align="flex-start" width="100%" gap={3}>
+            <Divider width="100%" />
+            {chapters.map((chapter) => (
+              <Fragment key={chapter.slug}>
+                <NextLink
+                  href={`/writing/scaling-book/${chapter.slug}`}
+                  passHref
+                  legacyBehavior
+                >
+                  <ChakraLink color="blue.500">
+                    Chapter {chapter.order}:{" "}
+                    {OFFICIAL_TITLES[chapter.order] ?? chapter.title}
+                  </ChakraLink>
+                </NextLink>
+                <Divider width="100%" />
+              </Fragment>
+            ))}
           </Flex>
         )}
       </Flex>

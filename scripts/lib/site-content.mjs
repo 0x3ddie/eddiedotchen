@@ -552,9 +552,7 @@ async function scalingBookDocs() {
     .map((part) => (part.href ? `[${mdText(part.text)}](${part.href})` : mdText(part.text)))
     .join("");
   const list = chapters.length
-    ? chapters
-        .map((c) => `## [${mdText(c.listTitle)}](${abs(c.url)})${c.description ? `\n\n${mdText(c.description)}` : ""}`)
-        .join("\n\n")
+    ? chapters.map((c) => `- [${mdText(c.listTitle)}](${abs(c.url)})`).join("\n")
     : "No chapters published yet — check back soon.";
 
   const listing = makeDoc({

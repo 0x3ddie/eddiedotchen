@@ -1,6 +1,6 @@
 {
   "title": "Scaling Book — Notes & Solutions",
-  "description": "My chapter-by-chapter notes and worked problems on the Scaling Book. Synced from my notes vault.",
+  "description": "My chapter-by-chapter notes and worked problems on the Scaling Book.",
   "intro": [
     {
       "text": "Working through the "
@@ -10,14 +10,7 @@
       "href": "https://jax-ml.github.io/scaling-book/"
     },
     {
-      "text": ". Each chapter below collects my depth notes alongside worked solutions to the chapter problems. Source lives in my "
-    },
-    {
-      "text": "notes vault",
-      "href": "https://github.com/0x3ddie/notes/tree/main/One/Scaling%20Book"
-    },
-    {
-      "text": " and is auto-synced here on push."
+      "text": ". Each chapter below collects my depth notes alongside worked solutions to the chapter problems. All notes are handwritten and formatted in LaTeX with the help of Claude."
     }
   ],
   "book": {
