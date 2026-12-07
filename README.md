@@ -35,7 +35,7 @@ Add blog posts as MDX files in `content/writing/`.
 ### Projects
 Edit `content/engineering/external.json` to update the project list. The `/engineering` page shows every project as a card in one grid, newest first (three columns from 1280px wide, two from 768px, one on phones). Each entry has:
 
-- `title`, `description`, `url`: the card's text and where it links (in a new tab).
+- `title`, `description`, `url`: the card's text and where it links (in a new tab). Descriptions are always shown in lowercase: `npm run generate` lowercases them, so write them in lowercase here too.
 - `date`: `"YYYY-MM"`, required. `npm run generate` sorts by it, newest first; projects from the same month keep their order in the file.
 - `image`: a thumbnail in `public/engineering/`, 720×480 WebP (3:2), about 80 KB or less. Screenshots are taken at a 1200×800 viewport and scaled down, so they match.
 - `alt`: the thumbnail's alt text, or the clip's label when there is a `video`.

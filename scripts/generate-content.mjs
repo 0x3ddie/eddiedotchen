@@ -98,7 +98,14 @@ async function engineering() {
 
   const external = JSON.parse(
     fs.readFileSync(path.join(basePath, "external.json"), "utf8")
-  ).map((item) => ({ ...item, external: true }));
+  ).map((item) => ({
+    ...item,
+    // Project descriptions are always shown in lowercase, acronyms and names
+    // included (Eddie's call, 2026-12-07). The page, /engineering.md and
+    // llms.txt all read this index, so they agree.
+    description: String(item.description ?? "").toLowerCase(),
+    external: true,
+  }));
 
   // The page sorts by date and shows each project's thumbnail or clip, so a
   // missing date or a mistyped file would quietly misorder or break a card.
