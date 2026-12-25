@@ -107,6 +107,15 @@ function Thumbnail({ build, eager }: { build: Build; eager: boolean }) {
       mb={4}
       transition="opacity 0.2s"
       _groupHover={{ opacity: 0.85 }}
+      // A faint edge, so a white screenshot does not melt into the white page.
+      _after={{
+        content: '""',
+        position: "absolute",
+        inset: 0,
+        borderRadius: "inherit",
+        boxShadow: "inset 0 0 0 1px rgba(0, 0, 0, 0.08)",
+        pointerEvents: "none",
+      }}
     >
       {build.video ? (
         <ProjectClip src={build.video} poster={build.image} label={build.alt} />

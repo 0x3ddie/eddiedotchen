@@ -1,12 +1,33 @@
 [
   {
+    "title": "freefall",
+    "category": "personal",
+    "date": "2026-12",
+    "description": "mac assistant that sees your screen and uses it with you.",
+    "url": "https://github.com/0x3ddie/freefall",
+    "image": "/engineering/freefall.webp",
+    "video": "/engineering/freefall.mp4",
+    "alt": "Scripted demo of Freefall, a Mac assistant. On the left someone builds an NVIDIA DCF in a spreadsheet. Asked in a chat bubble, Freefall opens Google Chrome on the right, finds NVIDIA's third-quarter income statement and answers that operating income was $77,520 million. The figure goes into the spreadsheet and the estimates fill in."
+  },
+  {
+    "title": "skarm",
+    "category": "personal",
+    "date": "2026-12",
+    "description": "open-source 5-dof 3d-printed robot arm for lerobot.",
+    "url": "https://github.com/0x3ddie/skeleton-arm",
+    "image": "/engineering/skarm.webp",
+    "video": "/engineering/skarm.mp4",
+    "alt": "A simulated white and orange desktop robot arm lowers its gripper onto a teal can, lifts it, swings it across and sets it down on a round mark"
+  },
+  {
     "title": "AggregateJobs",
     "category": "personal",
     "date": "2026-11",
     "description": "no-bs job board.",
     "url": "https://aggregatejobs.vercel.app/",
     "image": "/engineering/aggregatejobs.webp",
-    "alt": "AggregateJobs front page: a table of job openings under filters for level, industry, country, source and date"
+    "video": "/engineering/aggregatejobs.mp4",
+    "alt": "Someone types robotics into the AggregateJobs search box and scrolls through the matching job openings"
   },
   {
     "title": "apple-book-sync",
@@ -15,7 +36,8 @@
     "description": "read apple books on android.",
     "url": "https://github.com/0x3ddie/apple-book-sync",
     "image": "/engineering/apple-book-sync.webp",
-    "alt": "Apple Books app icon"
+    "video": "/engineering/apple-book-sync.mp4",
+    "alt": "A page is turned in Alice's Adventures in Wonderland on a phone, then the book is opened in the same web reader on a laptop and appears at the same highlighted sentence"
   },
   {
     "title": "runescape-agent",
@@ -25,7 +47,7 @@
     "url": "https://github.com/0x3ddie/runescape-agent",
     "image": "/engineering/runescape-agent.webp",
     "video": "/engineering/runescape-agent.mp4",
-    "alt": "The agent woodcutting and fighting in 2004 RuneScape"
+    "alt": "A time-lapse of the agent playing 2004 RuneScape: chopping trees, lighting fires and fighting in a field"
   },
   {
     "title": "eddie's civ 7",
@@ -34,7 +56,8 @@
     "description": "map of human history, 12,000 bce to 1899.",
     "url": "https://atlas.eddiechen.workers.dev/",
     "image": "/engineering/eddies-civ-7.webp",
-    "alt": "Satellite world map at 12,000 BCE with a timeline slider"
+    "video": "/engineering/eddies-civ-7.mp4",
+    "alt": "A satellite map of the Mediterranean where the date runs from 500 BCE to 154 CE as coloured empires spread, ending with the Roman Empire outlined and a card about it"
   },
   {
     "title": "codeafk",
@@ -44,7 +67,7 @@
     "url": "https://github.com/0x3ddie/codeafk",
     "image": "/engineering/codeafk.webp",
     "video": "/engineering/codeafk.mp4",
-    "alt": "Pixel-art laptop on a desk with code scrolling on its screen"
+    "alt": "Pixel-art laptop on a wooden desk by a sunny window, with lines of coloured code scrolling up its screen while nobody is there"
   },
   {
     "title": "systolic matrices",
@@ -53,7 +76,8 @@
     "description": "visualizing systolic matrices for tpu mxus.",
     "url": "https://systolic.vercel.app/",
     "image": "/engineering/systolic-matrices.webp",
-    "alt": "A 4×4 systolic array partway through a matrix multiply, with inputs A and B on the left and output C on the right"
+    "video": "/engineering/systolic-matrices.mp4",
+    "alt": "A 4x4 grid multiplies two matrices step by step, with blue and orange numbers feeding in until every cell turns green"
   },
   {
     "title": "local-turboquant",
@@ -62,7 +86,8 @@
     "description": "turboquant kv cache compression for huggingface transformers.",
     "url": "https://github.com/0x3ddie/local-turboquant",
     "image": "/engineering/local-turboquant.webp",
-    "alt": "TurboQuant wordmark from the top of the local-turboquant README"
+    "video": "/engineering/local-turboquant.mp4",
+    "alt": "A chart replaying a logged TurboQuant run on a test model: thirty-two tall columns, one per layer of its memory cache, drop one by one while a counter falls from 256 MB to 67 MB"
   },
   {
     "title": "openedai",
@@ -71,16 +96,16 @@
     "description": "abliterated qwen 2.5 72b. ~4 min spin-up.",
     "url": "https://modeltesting--qwen72b-abliterated-serve.modal.run/",
     "image": "/engineering/openedai.webp",
-    "alt": "The name openedai in serif type"
+    "alt": "Illustration of a red and blue parrot, beak open, perched on top of a birdcage whose door hangs open"
   },
   {
     "title": "smarternano",
     "category": "personal",
     "date": "2025-10",
-    "description": "nanochat with personality fine-tuning (recognized by karpathy).",
+    "description": "nanochat with personality fine-tuning.",
     "url": "https://space3--nanochat-serve-chat.modal.run/",
     "image": "/engineering/smarternano.webp",
-    "alt": "README of the smarternano repository on GitHub, under the nanochat logo"
+    "alt": "Illustration of a bonsai tree whose crown is trimmed into a chat bubble with three yellow dots, next to a pair of shears"
   },
   {
     "title": "Melo",
@@ -89,6 +114,7 @@
     "description": "ml dermatology triage, 95% melanoma recall (hacktech 2025).",
     "url": "https://www.mymelo.org/",
     "image": "/engineering/melo.webp",
-    "alt": "Melo front page: ML-Powered Monitoring for Dermatology, above a preview of the patient dashboard"
+    "video": "/engineering/melo.mp4",
+    "alt": "The Melo landing page scrolls to its patient section, where a sample phone screen for photographing a skin spot slides in beside the words Tap to Scan, Anytime"
   }
 ]
