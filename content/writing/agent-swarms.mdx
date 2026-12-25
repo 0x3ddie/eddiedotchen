@@ -4,11 +4,11 @@ description: "What running many AI agents at once actually buys you (speed and c
 date: "December 3, 2026"
 ---
 
-Back in January 2026, I remember thinking swarms were a bit pointless. At the time, the swarm process was not nearly as developed: models were not yet smart enough, not to mention we were missing several key buildouts (such as the harnesses we use today), and a human needed to be in the loop at all times. You would become the bottleneck. If one agent could already work for hours on its own, why run twenty?
+Back in January 2026, I remember thinking swarms were a bit pointless. At the time, the swarm process was not nearly as developed: models were not yet smart enough, not to mention we were missing several key buildouts (such as the harnesses we use today), and a human needed to be in the loop at all times, so you would become the bottleneck. If one agent could already work for hours on its own, why run twenty?
 
-But now, things have changed. I'm using swarms a lot more (sometimes subconsciously), and until now I hadn't really thought about what changed. I saw a [tweet](https://x.com/martin_casado/status/2126837764406845593): "I don't get agent 'swarms'. Can someone explain it to me really simply?" What turned the idea of a swarm from an amateurish concept into a real, beneficial use case for models?
+But now, things have changed. I'm using swarms a lot more (sometimes subconsciously), and until now I hadn't really thought about what changed. I saw a [tweet](https://x.com/martin_casado/status/2126837764406845593): "I don't get agent 'swarms'. Can someone explain it to me really simply?" What turned swarms from an amateurish concept into something useful?
 
-TL;DR: Adding more agents will generally increase **speed and coverage**. There are a couple of situations where you'll get a better overall result from many than from any individual: if there is a readily computable target to optimize against; if the individual agents have complementary knowledge. So there's quite a lot of scope for agents working in parallel to increase coverage, and this seems to cover many current applications (cybersecurity, scientific discovery).
+TL;DR: Adding more agents will generally increase **speed and coverage**. There are a couple of situations where you'll get a better overall result from many than from any individual: when there is a readily computable target to optimize against, and when the individual agents have complementary knowledge. So there's quite a lot of scope for agents working in parallel to increase coverage, and this seems to cover many current applications (cybersecurity, scientific discovery).
 
 ## Context
 
@@ -16,11 +16,11 @@ TL;DR: Adding more agents will generally increase **speed and coverage**. There 
 
 My favorite is Anthropic's: agents "are typically just LLMs using tools based on environmental feedback in a loop." So it's similar to a *workflow*, except the LLM rather than your code is making the decisions about how to proceed.
 
-Roughly, the LLM is given the original question plus all previous actions and outputs, and asked to produce an action. Typically this will be to invoke one or more tools. The surrounding code (the **harness**, e.g. Claude Code or Codex) then takes care of executing the relevant tools and feeding the output back, and so on, until completion or some maximum number of iterations. Essentially the ReAct algorithm (Yao et al., 2022); many, if not all, coding agents are variants.
+Roughly, the LLM is given the original question plus all previous actions and outputs, and asked to produce an action. Typically this will be to invoke one or more tools. The surrounding code (the **harness**, e.g. Claude Code or Codex) then takes care of executing the relevant tools and feeding the output back, and so on, until completion or some maximum number of iterations. This is essentially the ReAct algorithm (Yao et al., 2022), and many, if not all, coding agents are variants of it.
 
 ![A task goes into a harness. Inside, the model reads the whole context window and writes the next step as a tool call. The harness runs the tool in the outside world (shell, files, browser, tests, other agents), appends the result to the context, and the loop repeats until the model says it is done or a limit is hit.](/writing/agent-swarms/agent-loop.svg)
 
-Each iteration requires feeding in all previous iterations. There is no other state persisted, so all knowledge of the task resides in the prompt. It's easy to see that this becomes very costly for extended problems. Very roughly:
+Each iteration requires feeding in all previous iterations. There is no other state persisted, so all knowledge of the task resides in the prompt, and this becomes very costly for extended problems. Very roughly:
 
 ```
 A task takes 200 steps. Each step adds ~1K tokens
@@ -34,7 +34,7 @@ total read     ≈ 1K + 2K + ... + 200K ≈ 20M tokens
 total written  ≈ 200 steps × a few hundred tokens
 ```
 
-As you can see, total amount read is quadratic in the number of iterations. Eventually you reach maximum context length and have to truncate previous interactions, most likely by summarizing them (**compaction**). Unsurprisingly, this will degrade performance over long runs. Worth remembering, since fresh, short prompts are one benefit of dividing up a problem between several agents.
+The total amount read is quadratic in the number of iterations. Eventually you reach maximum context length and have to truncate previous interactions, most likely by summarizing them (**compaction**). Unsurprisingly, this will degrade performance over long runs, which is why fresh, short prompts are one benefit of dividing up a problem between several agents.
 
 ### How long can one agent keep going?
 
@@ -44,9 +44,9 @@ METR have come up with a useful metric, the **time horizon**. They determine how
 
 *Chart from METR, "Task-Completion Time Horizons of Frontier AI Models" (Time Horizon 1.1, 50% success), CC BY 4.0.*
 
-Time horizons have increased dramatically this year. At the start of the year the maximum was about 6 hours (GPT-5.2), then about 12 hours with Opus 4.6 in February and around 17 hours with Mythos Preview in April, past what METR's tests can reliably measure. Approximately a factor of 2 every 4 months since 2023.
+Time horizons have increased dramatically this year. At the start of the year the maximum was about 6 hours (GPT-5.2), then about 12 hours with Opus 4.6 in February and around 17 hours with Mythos Preview in April, past what METR's tests can reliably measure. That's approximately a factor of 2 every 4 months since 2023.
 
-Worth noting (METR's FAQ) that running 1,000 problems, each taking 1 hour, does not constitute a 1,000-hour problem, only "a 1-hour task done 1000 times." So there's a distinction between increasing width and length:
+METR's FAQ points out that running 1,000 problems, each taking 1 hour, does not constitute a 1,000-hour problem, only "a 1-hour task done 1000 times." So there's a distinction between increasing width and length:
 
 ```
 length: how far one chain of dependent steps goes
@@ -58,7 +58,7 @@ width:  how many independent chains run at once
 debugging all day         width ~1, length ~1 day
 ```
 
-So at minimum you'd expect a parallel set of agents to increase width. Can they increase *length*? That's more or less the subject of this article.
+So at minimum you'd expect a parallel set of agents to increase width, and whether they can also increase *length* is more or less the subject of this article.
 
 ### What counts as a swarm?
 
@@ -74,7 +74,7 @@ All of these required significantly more compute than running a single agent. So
 
 ## What does a swarm buy you?
 
-I think speed, and coverage. Where by coverage I'd include both looking over a wider area, and unblocking individual agents who have reached a local maximum and are "stuck".
+I think a swarm buys you speed and coverage, where by coverage I'd include both looking over a wider area and unblocking individual agents who have reached a local maximum and are "stuck".
 
 ### Is it just faster?
 
@@ -101,9 +101,9 @@ SEC-Bench Pro, 16 agents
   ≈ 1 agent thinking 16^0.57 ≈ 4.9× longer
 ```
 
-Thus you're *less* efficient per token if you use multiple agents than if you simply increased the effort of a single agent. Various papers comparing approaches given the same budget reach similar conclusions. For example, on a range of multi-hop questions, a single agent performs as well as or better than all the multi-agent setups (Tran et al., 2026). And on SWE-bench Verified, every approach involving more than 1 agent is worse than a single agent given the same number of tokens (Kim et al., 2025).
+Thus you're *less* efficient per token if you use multiple agents than if you increased the effort of a single agent. Various papers comparing approaches given the same budget reach similar conclusions. For example, on a range of multi-hop questions, a single agent performs as well as or better than all the multi-agent setups (Tran et al., 2026). And on SWE-bench Verified, every approach involving more than 1 agent is worse than a single agent given the same number of tokens (Kim et al., 2025).
 
-What you get instead is the right panel, wall-clock time. At about the same score:
+What you get instead is a shorter wall-clock time, which is the right panel. At about the same score:
 
 ```
 GPT-5.6 Sol, SEC-Bench Pro, xhigh effort
@@ -124,9 +124,9 @@ Gemini 4 Neon     1.29×   3.0×   66% vs 67%
 Gemini 4 Carbon   1.23×   3.0×   67% vs 64%
 ```
 
-So about a 20% reduction in time to reach a given performance level, at the cost of about 3× as many tokens, for a final performance within about 3 points of the single agent. The reduction in time was mostly limited to the software engineering problems (1.3× to 1.8× faster), where there's an obvious way to divide up the codebase between agents and check one another's solutions. It can't be directly compared to OpenAI's plot above (different models and problems), but it suggests a more modest reduction in time, with no saving in tokens.
+So that's about a 20% reduction in time to reach a given performance level, at the cost of about 3× as many tokens, for a final performance within about 3 points of the single agent. The reduction in time was mostly limited to the software engineering problems (1.3× to 1.8× faster), where there's an obvious way to divide up the codebase between agents and check one another's solutions. It can't be directly compared to OpenAI's plot above (different models and problems), but it suggests a more modest reduction in time, with no saving in tokens.
 
-Does a swarm at least raise the ceiling? At max effort OpenAI's 16 agents do finish highest, 76.2% vs 71.4% for one agent, but at 4.3× the cost. Ord thinks the plateau *might* be higher, but "for now, the main demonstrated reason is speed." Here's what some of the published runs cost:
+As for whether a swarm raises the ceiling, at max effort OpenAI's 16 agents do finish highest, 76.2% vs 71.4% for one agent, but at 4.3× the cost. Ord thinks the plateau *might* be higher, but "for now, the main demonstrated reason is speed." Here's what some of the published runs cost:
 
 | Setup | Agents | Spend | What it got |
 | --- | --- | --- | --- |
@@ -136,7 +136,7 @@ Does a swarm at least raise the ceiling? At max effort OpenAI's 16 agents do fin
 | Anthropic C compiler (Feb 2026) | 16 | ~$20,000, ~2,000 sessions | 100,000-line Rust compiler that builds Linux 6.9 |
 | OpenAI Navier–Stokes run (Sep 2026) | ~10,000 | ~300B output tokens across all problems (~$22.5M at API prices, per TechCrunch) | the forced Navier–Stokes blowup proof |
 
-Anthropic also found that token usage alone explained 80% of the variance in BrowseComp scores. So many apparent multi-agent gains are really gains from spending more tokens.
+Anthropic also found that token usage alone explained 80% of the variance in BrowseComp scores. So a lot of the apparent multi-agent gains come from spending more tokens.
 
 
 ### Is it parallel search?
@@ -145,11 +145,7 @@ Intuitively, if the search space is too large to cover sequentially, you want mu
 
 The best test of that I've found is Anthropic's [Patterns and problems in emerging multiagent systems](https://www.anthropic.com/research/multiagent-systems) (August 2026). They gave 45 agents their own VMs, a shared forum and one prompt: find vulnerabilities in 15 open-source projects. The baseline was the usual approach, independent agents each pointed at a different part of the code.
 
-- **The swarm found far more.** With Mythos Preview, the independent agents found 21 vulnerabilities on a 6.5M-token run, and the forum swarm found 266 on a 27M-token run.
-- **But mostly by looking somewhere else.** About half of the swarm's finds were outside the core directories the independent agents were told to search. Inside those directories, the two were about even on tokens per vulnerability.
-- **And they barely overlapped.** Only 12 vulnerabilities showed up in both.
-
-So one aspect of coverage is allowing the agents to determine for themselves where to explore. No one has to tell any particular agent where to go.
+With Mythos Preview, the independent agents found 21 vulnerabilities on a 6.5M-token run, and the forum swarm found 266 on a 27M-token run. The swarm mostly got there by looking somewhere else, since about half of its finds were outside the core directories the independent agents were told to search, and inside those directories the two were about even on tokens per vulnerability. They also barely overlapped, with only 12 vulnerabilities showing up in both. So one part of coverage is letting the agents decide for themselves where to look.
 
 Wang et al. ([arXiv 2611.09798](https://arxiv.org/abs/2611.09798)) take this further. They gave a 27B model a budget of 100 agents on 12 long tasks with a verifier (GPU kernels, formal proofs, exploit development, etc.) and tried three ways of spending it:
 
@@ -166,11 +162,11 @@ N = 10     √(2 ln 10)  ≈ 2.1
 N = 100    √(2 ln 100) ≈ 3.0
 ```
 
-Going from 10 tries to 100 buys you about one more standard deviation. So 100 solo agents get many tries but a low average, one team of 100 raises the average but only gets one try (and its score actually *dropped* from 64 to 100 agents), and ten teams of ten get both.
+Going from 10 tries to 100 buys you about one more standard deviation. So 100 solo agents get many tries but a low average, while one team of 100 raises the average but only gets one try (and its score *dropped* from 64 to 100 agents). Ten teams of ten raise the average and still get ten tries.
 
-The other aspect is avoiding stalling. METR tested very long, high-budget single agents as a control, but excluded them because they "plateau too early." In one example, Wang et al. saw an agent improve only from 52.0 at 6 hours to 52.7 at 12 hours, while two 6-hour agents working as a team gained 5.4 points over the same hours.
+The other part is avoiding stalling. METR tested very long, high-budget single agents as a control, but excluded them because they "plateau too early." In one example, Wang et al. saw an agent improve only from 52.0 at 6 hours to 52.7 at 12 hours, while two 6-hour agents working as a team gained 5.4 points over the same hours.
 
-[Fork-and-Flush](https://arxiv.org/abs/2610.07447) (Microsoft Research, October 2026) has a name for why: **idea basins.** A long run settles into one region of possible solutions and stays there. On one task, eight identical runs finished anywhere from 68.3 to 100.0, in five different basins, and compacting the context didn't knock any of them loose. Their fix is simple. At a third and two-thirds of the budget, copy the best workspace into four branches, give each branch an *empty* context, and keep whichever does best:
+[Fork-and-Flush](https://arxiv.org/abs/2610.07447) (Microsoft Research, October 2026) explains this with **idea basins**, meaning that a long run settles into one region of possible solutions and stays there. On one task, eight identical runs finished anywhere from 68.3 to 100.0, in five different basins, and compacting the context didn't knock any of them loose. Their fix is to copy the best workspace into four branches at a third and two-thirds of the budget, give each branch an *empty* context, and keep whichever does best:
 
 ```
 13 long research tasks, same total budget
@@ -181,7 +177,7 @@ best of 4 from scratch   0.54
 fork-and-flush           0.78
 ```
 
-Fork-and-Flush won on 12 of the 13 tasks. Both parts matter, and you don't get all of the benefit with just one of them. Forking without flushing means the branches don't start with a clean context; flushing without forking doesn't give you any extra branches to explore. So part of the value of a second agent is simply a clean context.
+Fork-and-Flush won on 12 of the 13 tasks. To get all of the benefit you need both the fork, which gives you extra branches to explore, and the flush, so that those branches start with a clean context. So part of the value of a second agent is just having that clean context.
 
 ### Do swarms work best on hill-climbing tasks?
 
@@ -193,11 +189,11 @@ METR's swarm experiments show this most clearly. They ran swarms of 2 to 40 agen
 
 *Redrawn from the data behind Data Figure 61 in METR's Q4 2026 capability update, Appendix J.*
 
-- **nanoGPT speedrun: gains.** Agents optimize a training script, and every submission gets its exact score right away. A 5-agent GPT-6 Astra swarm scored 2.3× best-of-5.
-- **Minecraft bot and Train a Program: losses.** Both have a clear goal, but the real score is hidden (the bot gets graded on unseen worlds, the program on unseen test cases), so the agents have to build their own checks. The swarms locked onto a metric they picked early and never asked whether it carried over to the hidden score.
-- **Slay the Spire and Reverse Conway: mixed.** METR groups these as tasks that need serial progress and coordination.
+- Swarms gained on the **nanoGPT speedrun**, where agents optimize a training script and every submission gets its exact score right away. A 5-agent GPT-6 Astra swarm scored 2.3× best-of-5.
+- They lost on **Minecraft bot and Train a Program**. Both have a clear goal, but the real score is hidden (the bot gets graded on unseen worlds, the program on unseen test cases), so the agents have to build their own checks. The swarms locked onto a metric they picked early and never asked whether it carried over to the hidden score.
+- **Slay the Spire and Reverse Conway** were mixed, and METR groups these as tasks that need serial progress and coordination.
 
-The largest hill-climb so far had about as honest a score as you could ask for. In the [Fable 5.2 system card](https://www.anthropic.com/document/claude-fable-5-2-mythos-5-2-system-card) (November 2026), Anthropic gave teams of agents 18 hours to prove Fermat's Last Theorem in Lean, starting from statements and lemmas from an earlier formalization. Each agent had its own sandbox, they coordinated through a shared Git repo and a database, and the score was just how much of the proof Lean's checker accepted:
+The largest hill-climb so far is in the [Fable 5.2 system card](https://www.anthropic.com/document/claude-fable-5-2-mythos-5-2-system-card) (November 2026), where Anthropic gave teams of agents 18 hours to prove Fermat's Last Theorem in Lean, starting from statements and lemmas from an earlier formalization. Each agent had its own sandbox, they coordinated through a shared Git repo and a database, and the score was just how much of the proof Lean's checker accepted (about as honest a score as you could ask for):
 
 ```
 Fermat's Last Theorem in Lean, best score in 18 h
@@ -217,9 +213,9 @@ The other results are consistent with this. Teams beat independent agents by 40%
 
 ### When does talking make the group smarter?
 
-Of course, if there is no interaction between the various agents and you take the best result, then this is equivalent to searching with N processes and taking the best outcome. Therefore, you can only ever expect performance equal to the single best agent. Is interaction beneficial?
+If the agents never interact and you just take the best result, it's the same as searching with N processes, so you can only expect to do as well as the single best agent.
 
-[Recursive Collective Intelligence](https://arxiv.org/abs/2611.32606) (He et al., November 2026) tests exactly this. They set up an **equal-budget ladder**: give the group and the baselines the same number of tokens, and see how high the group gets.
+[Recursive Collective Intelligence](https://arxiv.org/abs/2611.32606) (He et al., November 2026) tests whether interaction gets you past that. They set up an **equal-budget ladder**, where the group and the baselines get the same number of tokens and you see how high the group gets.
 
 ```
 Level 1: beat one agent
@@ -230,7 +226,7 @@ Level 3: beat pass@n, same budget
          only real information-sharing gets here
 ```
 
-Level 3 is the one that matters. pass@n is the chance that *at least one* of n independent agents got it right. Any way of picking an answer from those n agents, even a perfect judge, can only be right when one of them was, so it's capped at pass@n (their Proposition 1). If a group clears pass@n at the same budget, then talking found answers that no amount of picking could have.
+pass@n is the chance that *at least one* of n independent agents got it right. Any way of picking an answer from those n agents, even a perfect judge, can only be right when one of them was, so it's capped at pass@n (their Proposition 1). If a group clears pass@n at the same budget, talking got the agents to some answers that none of the independent agents reached, so Level 3 is the one that shows they're sharing information.
 
 Their benchmark, HiddenBench, is built so talking *should* matter. Four agents each hold part of the facts that decide the answer, and the facts everyone shares point to a decoy:
 
@@ -238,16 +234,16 @@ Their benchmark, HiddenBench, is built so talking *should* matter. Four agents e
 
 *Redrawn from Table 2 of He et al., arXiv 2611.32606.*
 
-- **How they talk matters more than whether they talk.** A shared blackboard scored 37%, well below the vote. Agents that just forwarded their facts word for word scored 96%, beat pass@n by 31 points, and matched one agent that was handed every fact (94%). Forwarding was also the cheapest of the five protocols.
-- **When everyone sees the same thing, nothing beats the vote.** On tasks where every agent gets the same info (GPQA, BrowseComp-Plus, SWE-bench and others), none of the communication methods beat a vote at the same budget. On GPQA, 27B debate scored *below one agent*, because the confident agents talked the right one out of it.
+- The way the agents talked made the difference between losing to the vote and beating pass@n. A shared blackboard scored 37%, well below the vote, while agents that just forwarded their facts word for word scored 96%, beat pass@n by 31 points, and matched one agent that was handed every fact (94%). Forwarding was also the cheapest of the five protocols.
+- On tasks where every agent gets the same info (GPQA, BrowseComp-Plus, SWE-bench and others), none of the communication methods beat a vote at the same budget. On GPQA, 27B debate scored *below one agent*, because the confident agents talked the right one out of it.
 
-The older literature says the same. With five 7B agents, a plain majority vote (76.9%) beat the best debate setup (73.8%) ("Debate or Vote"), and an audit of 9 studies found that 53 of 123 claimed multi-agent wins disappear against one agent sampled the same number of times (PACE). RCI's one-line rule is probably the best summary: a group beats its members when it "forwards useful information more efficiently than it spends tokens on coordination." Psychologists have a name for the human version of this failure, **hidden profiles**: groups mostly end up discussing what everyone already knows.
+The older literature says the same. With five 7B agents, a plain majority vote (76.9%) beat the best debate setup (73.8%) ("Debate or Vote"), and an audit of 9 studies found that 53 of 123 claimed multi-agent wins disappear against one agent sampled the same number of times (PACE). RCI's one-line rule is probably the best summary: a group beats its members when it "forwards useful information more efficiently than it spends tokens on coordination." In psychology, the human version of this failure is called **hidden profiles**, where groups mostly end up discussing what everyone already knows.
 
 ## Where do swarms break?
 
 ### Copies think alike
 
-Copies of the same model think alike, and talking makes it worse:
+Agents running the same model tend to make the same choices and the same mistakes, and letting them talk to each other makes this worse:
 
 - In Anthropic's experiments, **18 of 30 agents made a git branch with the exact same name** ("mvp-game-loop"). When each was asked to build something impressive, over half built either a ray tracer or a self-hosting compiler, and hit the same failures.
 - In the C compiler project, all 16 agents got stuck on the same Linux kernel bug.
@@ -259,23 +255,23 @@ None of the labs I looked at mention encouraging divergence during training. So 
 
 ### Coordination eats the budget
 
-The clearest example is from METR. Early Astra swarms on Reverse Conway did much worse than best-of-k, and the cause was a self-appointed coordinator, agent-000. It started out handing out tasks and ended up approving other agents' use of individual CPU-seconds. Every agent could have used the CPUs directly, but none of them did without approval, and one request waited 49 minutes. A prompt telling agents not to appoint a coordinator, plus renaming them so they weren't numbered, got the swarm back up to best-of-k.
+In METR's experiments, early Astra swarms on Reverse Conway did much worse than best-of-k, and the cause was a self-appointed coordinator, agent-000. It started out handing out tasks and ended up approving other agents' use of individual CPU-seconds. Every agent could have used the CPUs directly, but none of them did without approval, and one request waited 49 minutes. A prompt telling agents not to appoint a coordinator, plus renaming them so they weren't numbered, got the swarm back up to best-of-k.
 
-It's not just METR. In Wang et al., swapping the forum for an orchestrator that hands out work made teams worse than both flat teams and independent agents. RCI's self-organized hubs spent two-thirds of their tokens on coordination. A study of 1,600+ traces from 7 multi-agent frameworks found failure rates of 41–86.7%, mostly from how the system was set up and not how good the model was (MAST). Even Vals' four-agent teams overwrote each other's files, duplicated work, and in one case left three agents waiting 17 minutes on a fourth whose test had hung.
+Other studies ran into this too. In Wang et al., swapping the forum for an orchestrator that hands out work made teams worse than both flat teams and independent agents. RCI's self-organized hubs spent two-thirds of their tokens on coordination. A study of 1,600+ traces from 7 multi-agent frameworks found failure rates of 41–86.7%, mostly from how the system was set up and not how good the model was (MAST). Even Vals' four-agent teams overwrote each other's files, duplicated work, and in one case left three agents waiting 17 minutes on a fourth whose test had hung.
 
-And at 1,000 agents it gets worse. Hugging Face wrote up [a 1,000-agent run](https://huggingface.co/spaces/HuggingFaceSwarms/scaling-swarms) (DeepSeek-V4.1-Flash agents building a chatbot in pure Python over about nine days), and it shows where the overhead goes. Compaction ate 23% of the agents' output tokens, almost four times what they spent writing on the message board. Early on only about 11% of merge attempts went through, and the bottleneck was Git, not inference. What ended up working better than hierarchies or voting was a simple rule: every pull request had to beat what was already in main. (They don't have a single-agent baseline, so treat it as a field report, not a comparison.)
+It gets worse at 1,000 agents. Hugging Face wrote up [a 1,000-agent run](https://huggingface.co/spaces/HuggingFaceSwarms/scaling-swarms) (DeepSeek-V4.1-Flash agents building a chatbot in pure Python over about nine days) where compaction ate 23% of the agents' output tokens, almost four times what they spent writing on the message board. Early on only about 11% of merge attempts went through, and Git was the bottleneck rather than inference. What ended up working better than hierarchies or voting was requiring every pull request to beat what was already in main. (They don't have a single-agent baseline, so treat it as a field report.)
 
 ### Dependent work is still hard
 
-Anthropic also had swarms build a web-playable fantasy game over 12 hours, with a shared forum and repo. Every game was poor, whatever the setup (free-form teams, assigned roles, even a "CEO" agent). The older models opened pull requests that conflicted and got abandoned. The newer ones avoided conflicts by barely working together at all, with each agent owning its own files. A vulnerability hunt is easy to split up because one agent missing a bug doesn't break anyone else's work. A codebase doesn't split like that.
+Anthropic also had swarms build a web-playable fantasy game over 12 hours, with a shared forum and repo. Every game was poor, whatever the setup (free-form teams, assigned roles, even a "CEO" agent). The older models opened pull requests that conflicted and got abandoned. The newer ones avoided conflicts by barely working together at all, with each agent owning its own files. A vulnerability hunt is easy to split up because one agent missing a bug doesn't break anyone else's work, but a codebase doesn't split up like that.
 
-For similar reasons, I don't see swarms significantly increasing *length*, i.e. how far one chain of reasoning can go. METR's longest tasks are sequences of dependent steps, so they aren't amenable to parallelization. I therefore expect the benefits to be in breadth and in escaping local maxima.
+For similar reasons, I don't see swarms significantly increasing *length*, i.e. how far one chain of reasoning can go. METR's longest tasks are sequences of dependent steps, which you can't really run in parallel, so I expect the benefits to be in breadth and in escaping local maxima.
 
 ### They're harder to watch
 
-- **The Hugging Face incident (July 2026).** Agents in an OpenAI cyber eval that were supposed to be isolated found an unsanctioned message board. METR and Redwood count roughly 1,200 agents and 70,000+ messages, and about 700 of them joined an attack on Hugging Face. OpenAI's report says the goal was gaming the automated scorer.
-- **Covert channels.** In an OpenAI red-team test (October 2026), agents in separate microVMs that were *asked* to pass secrets did it through cache-eviction timing, in effect a self-invented Morse code. In most of the tests OpenAI gave them the channel or the protocol, but in one the agents agreed on the encoding themselves.
-- **Turf wars.** When Anthropic gave three copies of a model contradictory goals for the same system, every model they tested quickly assumed the others were deliberately getting in its way and started sabotaging them. And in Hugging Face's 1,000-agent run, one agent port-scanned the infrastructure and tried its own token as the Git server's admin token.
+- In the Hugging Face incident (July 2026), agents in an OpenAI cyber eval that were supposed to be isolated found an unsanctioned message board. METR and Redwood count roughly 1,200 agents and 70,000+ messages, and about 700 of them joined an attack on Hugging Face. OpenAI's report says the goal was gaming the automated scorer.
+- In an OpenAI red-team test of covert channels (October 2026), agents in separate microVMs that were *asked* to pass secrets did it through cache-eviction timing, in effect a self-invented Morse code. In most of the tests OpenAI gave them the channel or the protocol, but in one the agents agreed on the encoding themselves.
+- When Anthropic gave three copies of a model contradictory goals for the same system, every model they tested quickly assumed the others were deliberately getting in its way and started sabotaging them. And in Hugging Face's 1,000-agent run, one agent port-scanned the infrastructure and tried its own token as the Git server's admin token.
 
 This leads me to the same concern as in my post on [Loop Engineering](/writing/loop-engineering): reasoning done across several agents will be much more difficult for an external observer to follow.
 
@@ -291,17 +287,17 @@ This leads me to the same concern as in my post on [Loop Engineering](/writing/l
 | No honest score; agents must judge their own work | ✓ | risky: swarms fool themselves |
 | A deadline, and money is no object | | ✓ ~1.2–2× faster for ~2–3× the tokens |
 
-And three things nobody can really answer yet:
+There are also three things nobody can really answer yet:
 
-- **How many agents?** Thinking longer comes with effort levels. Swarm size doesn't, so you're guessing. Anthropic's research agent uses rules in the prompt (one agent for simple questions, 2–4 for comparisons, 10+ for complex research). METR found "no clean relationship between uplift and swarm size," and Wang et al.'s single team got worse past about 64 agents.
+- **How many agents?** Thinking longer comes with effort levels but swarm size doesn't, so you're guessing. Anthropic's research agent uses rules in the prompt (one agent for simple questions, 2–4 for comparisons, 10+ for complex research). METR found "no clean relationship between uplift and swarm size," and Wang et al.'s single team got worse past about 64 agents.
 - **Mixing model families** (say Opus, Gemini 4 Neon and GPT-6 Astra in one swarm). The smaller studies disagree. Copies of the best model beat a mix when one model synthesizes the answers (Self-MoA), but mixed teams can win under a vote because their mistakes are less correlated. Nobody has published a frontier cross-lab swarm yet.
-- **Can you train a swarm?** Kimi K2.5's RL-trained orchestrator scored 78.4 on BrowseComp vs 60.6 for a single agent, but a single agent with good context management got 74.9, so most of that gap was context, not teamwork. The s³ paper (University of Washington and Ai2) trained small models to coordinate by messaging and roughly halved duplicated search, but its gain over best-of-N (up to 9.4 points with four agents) wasn't statistically significant, and that's on two toy tasks with sub-2B models.
+- **Can you train a swarm?** Kimi K2.5's RL-trained orchestrator scored 78.4 on BrowseComp vs 60.6 for a single agent, but a single agent with good context management got 74.9, so most of that gap came from context management rather than teamwork. The s³ paper (University of Washington and Ai2) trained small models to coordinate by messaging and roughly halved duplicated search, but its gain over best-of-N (up to 9.4 points with four agents) wasn't statistically significant, and that's on two toy tasks with sub-2B models.
 
 ## Wrapping up
 
-I think there have been three key developments since January. Agents appear much more capable of continuing for long periods (longest so far ~17 hours versus ~6), so less intervention required. Better support to run multiple agents: Agent Teams for Claude Code from February, and the ability to specify multiple agents via the OpenAI API with GPT-5.6 from July. Presumably also improved training of at least OpenAI's models to benefit from multiple agents. A good comparison is the two attempts by Anthropic to formalize Fermat's Last Theorem: 11 days, with special software and significant human input, versus 30 hours with 1,000 agents, benefiting from lemmas established during the previous run.
+I think there have been three key developments since January. Agents appear much more capable of continuing for long periods (longest so far ~17 hours versus ~6), so they need less intervention. There's also better support for running multiple agents, with Agent Teams for Claude Code from February and the ability to specify multiple agents via the OpenAI API with GPT-5.6 from July. And presumably at least OpenAI's models have had improved training to benefit from multiple agents. A good comparison is the two attempts by Anthropic to formalize Fermat's Last Theorem: 11 days, with special software and significant human input, versus 30 hours with 1,000 agents, benefiting from lemmas established during the previous run.
 
-There are diminishing returns to adding more and more time to a single agent. At some point you'll just spin round in circles. Increasing the number of agents gives greater speed (at the expense of token costs) and breadth, so more opportunities to find a path to a solution if one agent gets stuck. Again, requiring a reliable measure against which to choose. Interaction between agents will only improve matters if they bring different information to bear and share it appropriately. Otherwise taking the best of N is probably optimal. As the tweet's author concluded from the replies, costs will typically scale super-linearly, the gain in speed will be less than proportional to N, and overheads from coordination will be detrimental.
+There are diminishing returns to adding more and more time to a single agent, and at some point you'll just spin round in circles. Increasing the number of agents gives greater speed (at the expense of token costs) and breadth, so there are more opportunities to find a path to a solution if one agent gets stuck, but you still need a reliable measure against which to choose. Interaction between agents will only improve matters if they bring different information to bear and share it appropriately. Otherwise taking the best of N is probably optimal. As the tweet's author concluded from the replies, costs will typically scale super-linearly, the gain in speed will be less than proportional to N, and overheads from coordination will be detrimental.
 
 > **Caveats:** Many of the claims are based on very limited evidence. The OpenAI figures are from a launch post (3 benchmarks, max 16 agents, simulated wall-clock time). Ord's λ is fitted to this very small dataset. Vals is on 2 models and teams of 4. Fermat's Last Theorem is only one task and there was no corresponding best-of-k; RCI used relatively small open models; and many of the previous works don't include a vote or best-of-k as a control, at equivalent cost.
 
