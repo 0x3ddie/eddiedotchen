@@ -733,7 +733,10 @@ class SmallPlate extends HTMLElement {
       canvas{display:block;position:relative;width:100%;height:auto;pointer-events:none}
     </style><button type="button"><canvas width="600" height="500"></canvas></button>`
     this.button=root.querySelector('button')
-    this.canvas=root.querySelector('canvas')
+    this.view=root.querySelector('canvas')
+    this.canvas=document.createElement('canvas')
+    this.canvas.width=600
+    this.canvas.height=500
     this.ctx=this.canvas.getContext('2d')
     this.time=0
     this.tick=ms=>{
@@ -796,6 +799,40 @@ class SmallPlate extends HTMLElement {
     }
   }
   draw(){
+    this.paint()
+    this.show()
+  }
+  // On sharp screens the browser shrinks the art well by itself. With fewer than
+  // 1.5 screen pixels to a dot, the gaps between dots would turn into a plaid
+  // pattern, so there the gaps are closed and the art is shrunk in steps.
+  show(){
+    const pixels=Math.round((this.clientWidth||240)*devicePixelRatio)
+    const small=pixels<180
+    const width=small?pixels:600,height=Math.round(width*5/6)
+    if(this.view.width!==width || this.view.height!==height){
+      this.view.width=width
+      this.view.height=height
+    }
+    const ctx=this.view.getContext('2d')
+    ctx.clearRect(0,0,width,height)
+    let from=this.canvas
+    if(small){
+      this.ctx.globalCompositeOperation='destination-over'
+      for(const [x,y] of [[1,0],[0,1]])this.ctx.drawImage(from,x,y)
+      this.ctx.globalCompositeOperation='source-over'
+      this.steps=this.steps||[]
+      for(let i=0;from.width>=width*2;i++){
+        const half=this.steps[i]||(this.steps[i]=document.createElement('canvas'))
+        half.width=from.width/2
+        half.height=from.height/2
+        half.getContext('2d').drawImage(from,0,0,half.width,half.height)
+        from=half
+      }
+      ctx.imageSmoothingQuality='high'
+    }
+    ctx.drawImage(from,0,0,width,height)
+  }
+  paint(){
     const ctx=this.ctx
     ctx.clearRect(0,0,600,500)
     if(this.oldDish && this.progress<1){
