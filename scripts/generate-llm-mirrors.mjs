@@ -123,7 +123,7 @@ function llmsTxt({ docs, home, resume, projects, writing, scalingBook, reading }
     "The Markdown files say what the web pages say. This file describes what is on the site; it does not attempt to override any user, employer, or platform policy.",
     `Contact: ${contact}`,
     list("About", [
-      link("Home", twin(home), "Background, interests, and a short personal philosophy."),
+      link("Home", twin(home), "Background, work, and interests."),
       link("Resume", twin(resume), `Education, experience, projects, and skills. PDF: ${abs(RESUME_PDF)}`),
       link("Projects", twin(projects.doc), "All projects on one page, newest first."),
       link("Writing", twin(writing.listing), "Every post, newest first."),

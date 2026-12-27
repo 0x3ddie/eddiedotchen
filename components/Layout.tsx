@@ -17,6 +17,7 @@ import {
 import { useRouter } from "next/router";
 import { PropsWithChildren } from "react";
 import { FiMenu } from "react-icons/fi";
+import PlateFooter from "./PlateFooter";
 
 function Navigation({
   link,
@@ -44,11 +45,13 @@ function Navigation({
 }
 
 function Layout({ children }: PropsWithChildren) {
-  return (
+  const isHome = useRouter().pathname === "/";
+
+  const content = (
     <Container
       position="relative"
       mt={{ base: 16 }}
-      pb={{ base: 8, md: "10em" }}
+      pb={isHome ? 8 : { base: 8, md: "10em" }}
       gap={{ md: 10 }}
     >
       <Flex
@@ -162,6 +165,17 @@ function Layout({ children }: PropsWithChildren) {
         <Box as="main">{children}</Box>
       </Container>
     </Container>
+  );
+
+  if (!isHome) return content;
+
+  // The home page is at least one screen tall, so its footer sits at the bottom.
+  // A photo sliding off the pile must not make a phone scroll sideways.
+  return (
+    <Flex direction="column" minHeight="100vh" overflowX="clip">
+      {content}
+      <PlateFooter />
+    </Flex>
   );
 }
 

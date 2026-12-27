@@ -82,7 +82,8 @@ export function isoDate(value) {
 //     Markdown form); <sup> and <sub> stay as HTML so 10<sup>14</sup> is not
 //     flattened to 1014; <br/>, <a href> and <img> become their Markdown
 //     equivalents; <video>, <audio> and <iframe> become a labelled link.
-//     A component (a capitalised name) cannot be mirrored and is an error.
+//     A component (a capitalised name) cannot be mirrored and is an error,
+//     unless it is listed in WRAPPERS: those only arrange their children.
 //   - site-relative link and image URLs become absolute.
 // Code, inline code and math are copied verbatim, never rewritten.
 
@@ -96,6 +97,8 @@ const BLOCK_TAGS = new Set([
   "figure", "figcaption", "details", "summary", "blockquote", "center", "pre",
   "table", "thead", "tbody", "tfoot", "tr", "th", "td", "caption", "ul", "ol", "dl", "dt", "dd",
 ]);
+// Components that show their children unchanged, so the twin keeps the children.
+const WRAPPERS = new Set(["PhotoStack"]);
 const VERBATIM = new Set(["code", "inlineCode", "math", "inlineMath"]);
 const REMOVED = new Set(["mdxjsEsm", "mdxFlowExpression", "mdxTextExpression", "html"]);
 
@@ -176,8 +179,11 @@ function planEdits(tree, source) {
   };
 
   // The indentation of the line a child starts on, so a converted block keeps
-  // its place inside a list item.
+  // its place inside a list item. Inside a wrapper it is only the source's own
+  // nesting, and keeping it would turn the block into indented code.
+  let inWrapper = false;
   const indentBefore = (offset) => {
+    if (inWrapper) return "";
     const lineStart = source.lastIndexOf("\n", offset - 1) + 1;
     const lead = /^[ \t]*/.exec(source.slice(lineStart, offset))[0];
     return lead.length === offset - lineStart ? lead : "";
@@ -206,6 +212,13 @@ function planEdits(tree, source) {
     const firstChild = children[0] && children[0].position;
     const indent = firstChild ? indentBefore(firstChild.start.offset) : "";
 
+    if (WRAPPERS.has(rawName)) {
+      const outer = inWrapper;
+      inWrapper = true;
+      replaceTags(node, start, end, "", "");
+      inWrapper = outer;
+      return;
+    }
     if (!rawName || /^[A-Z]/.test(rawName) || rawName.includes(".")) {
       // A component: its output is not knowable here. Keep the tags, still
       // remove comments and expressions inside, and report it.

@@ -124,7 +124,7 @@ Rules the generator keeps:
 
 - The twin of a post, chapter or book note is its source file, parsed with the same MDX parser as the page, with only what the page does not show removed: `{...}` expressions and comments (inside HTML too), imports, and (in chapters) raw HTML.
 - HTML in a post is converted: elements keep their text and lose their tags (`<figure>`, `<details>`, `<table>` cells and similar become plain lines; headings and list items keep their Markdown form; `<code>` keeps its backticks), `<sup>`/`<sub>` stay as HTML, `<a>`, `<img>` and `<br/>` become Markdown, and `<video>`, `<audio>` and `<iframe>` become a link such as `[Video: clip.mp4](…)`.
-- A React component (a capitalised tag such as `<Callout>`) cannot be mirrored: the build stops and names the file. So does a `hidden:` flag that is not exactly `hidden: true` (`hidden: "true"`, `Hidden: true`, `draft: true`).
+- A React component (a capitalised tag such as `<Callout>`) cannot be mirrored: the build stops and names the file, unless the component only arranges its children and is listed in `WRAPPERS` in `scripts/lib/site-content.mjs` (`PhotoStack` is). So does a `hidden:` flag that is not exactly `hidden: true` (`hidden: "true"`, `Hidden: true`, `draft: true`).
 - Book notes and Scaling Book chapters say whose words they are: their twins name Eddie as the note-taker (`notes_by`) and name the book, and a chapter's structured data reads "Notes on …" with `isBasedOn` the book.
 - A twin says what its page says, nothing more. There is no content for crawlers only, and nothing is served by user agent. A page returns its twin when the request sends `Accept: text/markdown` (see `next.config.js`); that is the same content in another format.
 - Identity facts (name, one-line description, email, links) live in `content/site.json`. The SEO tags, the JSON-LD and `llms.txt` all read them from there. The build fails if the first sentence of the description uses a word that appears neither on the home page nor in the resume, because then only machines would read the claim.
@@ -141,7 +141,7 @@ It also checks the canonical and Markdown-alternate links, that every built page
 
 ### Resume
 
-The resume PDF (`public/Edward-Chen-Resume.pdf`) is exported from a document outside this repo, so its text lives a second time in `content/resume.md`, which also records the PDF's SHA-256 in its frontmatter (`pdf_sha256`). The `/resume` page renders `content/resume.md` (its `# ` heading becomes the page title, and its link to the PDF becomes the download button), so the page, `/resume.md` and the PDF say the same thing. When you replace the PDF, change both in the same commit:
+The resume PDF (`public/Edward-Chen-Resume.pdf`) is exported from a document outside this repo, so its text lives a second time in `content/resume.md`, which also records the PDF's SHA-256 in its frontmatter (`pdf_sha256`). The `/resume` page renders `content/resume.md` (its `# ` heading becomes the page title, and its link to the PDF downloads the file), so the page, `/resume.md` and the PDF say the same thing. When you replace the PDF, change both in the same commit:
 
 1. Update `content/resume.md` so it says what the new PDF says.
 2. Set `pdf_sha256` to the output of `shasum -a 256 public/Edward-Chen-Resume.pdf`.

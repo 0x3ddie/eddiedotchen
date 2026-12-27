@@ -1,14 +1,13 @@
 import fs from "fs";
 import path from "path";
 import type { ReactNode } from "react";
-import { Box, Button, Flex, Heading, Icon } from "@chakra-ui/react";
+import { Box, Flex, Heading } from "@chakra-ui/react";
 import { Prose } from "@nikolovlazar/chakra-ui-prose";
 import type { NextPageWithLayout } from "next";
 import { NextSeo } from "next-seo";
 import { MDXRemote } from "next-mdx-remote";
 import { serialize } from "next-mdx-remote/serialize";
 import remarkGfm from "remark-gfm";
-import { FiDownload } from "react-icons/fi";
 import Layout from "../components/Layout";
 import { bodyOf } from "../lib/mdx";
 import { site } from "../lib/site";
@@ -19,25 +18,13 @@ interface ResumeProps {
 }
 
 // The resume is content/resume.md, the text of the resume PDF (the build checks
-// the two match), shown as a page. A link to a PDF becomes the download button.
+// the two match), shown as a plain page. A link to a PDF downloads it.
 function ResumeLink({ href = "", children }: { href?: string; children?: ReactNode }) {
-  if (href.endsWith(".pdf")) {
-    return (
-      <Button
-        as="a"
-        href={href}
-        download
-        leftIcon={<Icon as={FiDownload} />}
-        colorScheme="blue"
-        size="sm"
-        // Prose styles every link in the text; keep the button's own look.
-        sx={{ "&&": { color: "white", textDecoration: "none" } }}
-      >
-        {children}
-      </Button>
-    );
-  }
-  return <a href={href}>{children}</a>;
+  return (
+    <a href={href} download={href.endsWith(".pdf") || undefined}>
+      {children}
+    </a>
+  );
 }
 
 const Resume: NextPageWithLayout<ResumeProps> = ({ title, source }) => {
@@ -49,7 +36,7 @@ const Resume: NextPageWithLayout<ResumeProps> = ({ title, source }) => {
       />
       <Box fontSize="0.91em">
         <Flex direction="column" gap={2}>
-          <Heading size="lg">{title}</Heading>
+          <Heading as="h1" size="lg">{title}</Heading>
           {/* Post typography, set tighter: a resume is read by scanning. The
               "& " keys add to Prose's own h2/h3/hr styles; plain "h2" keys
               would replace them. */}
@@ -59,6 +46,9 @@ const Resume: NextPageWithLayout<ResumeProps> = ({ title, source }) => {
               "& h2": { fontSize: "1.35em", mt: 0, mb: 3 },
               "& h3": { fontSize: "1.05em", mt: 5, mb: 1 },
               "& h3 + p": { mt: 0 },
+              // Code as the PDF sets it: monospace, without Prose's backticks.
+              "& code": { fontWeight: "normal" },
+              "& code::before, & code::after": { content: "none" },
             }}
           >
             <MDXRemote
